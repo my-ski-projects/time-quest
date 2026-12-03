@@ -2,1880 +2,2963 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Time Quest with Professor Hoot</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Fredoka (playful, high-legibility kid font) & Nunito -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & UNLOCKABLE CLOCK THEMES (Classic, Space, Dino, Ocean)
+       ========================================================================= */
     :root {
-      --bg-grad-1: #fef3c7;
-      --bg-grad-2: #e0f2fe;
-      --clock-rim: #f59e0b;
+      --bg: #eef6ff;
+      --bg-dot: #cfe2fc;
+      --card: #ffffff;
+      --surface: #f4f8ff;
+      --ink: #1e293b;
+      --mute: #475569;
+      --line: #cbd5e1;
+      --accent: #f59e0b;
+      --accent-dark: #b45309;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --ok: #16a34a;
+      --ok-dark: #15803d;
+      --bad: #e11d48;
+      --clock-rim: #3b82f6;
+      --clock-rim-dark: #1d4ed8;
       --clock-face: #ffffff;
-      --clock-accent: #fef9c3;
-      --hour-color: #ef4444;
-      --minute-color: #3b82f6;
-      --text-main: #1e293b;
+      --clock-tick: #334155;
+      --hour-hand: #ef4444;
+      --minute-hand: #2563eb;
+      --zone-fill: rgba(250, 204, 21, 0.30);
     }
 
-    /* Unlockable Themes */
-    body.theme-space {
-      --bg-grad-1: #1e1b4b;
-      --bg-grad-2: #312e81;
-      --clock-rim: #8b5cf6;
-      --clock-face: #0f172a;
-      --clock-accent: #1e293b;
-      --hour-color: #f43f5e;
-      --minute-color: #38bdf8;
-      --text-main: #f8fafc;
+    :root[data-theme="space"] {
+      --bg: #0f172a;
+      --bg-dot: #1e293b;
+      --card: #1e293b;
+      --surface: #0f172a;
+      --ink: #f8fafc;
+      --mute: #94a3b8;
+      --line: #334155;
+      --accent: #fbbf24;
+      --accent-dark: #b45309;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --clock-rim: #6366f1;
+      --clock-rim-dark: #4338ca;
+      --clock-face: #172033;
+      --clock-tick: #cbd5e1;
+      --hour-hand: #fb7185;
+      --minute-hand: #38bdf8;
+      --zone-fill: rgba(56, 189, 248, 0.25);
     }
 
-    body.theme-dino {
-      --bg-grad-1: #dcfce7;
-      --bg-grad-2: #fef9c3;
-      --clock-rim: #16a34a;
-      --clock-face: #ffffff;
-      --clock-accent: #ecfdf5;
-      --hour-color: #ea580c;
-      --minute-color: #0d9488;
-      --text-main: #14532d;
+    :root[data-theme="dino"] {
+      --bg: #ecfdf5;
+      --bg-dot: #bbf7d0;
+      --card: #ffffff;
+      --surface: #f0fdf4;
+      --ink: #14532d;
+      --mute: #3f6212;
+      --line: #86efac;
+      --accent: #f97316;
+      --accent-dark: #c2410c;
+      --primary: #16a34a;
+      --primary-dark: #15803d;
+      --clock-rim: #22c55e;
+      --clock-rim-dark: #15803d;
+      --clock-face: #fefce8;
+      --clock-tick: #166534;
+      --hour-hand: #ea580c;
+      --minute-hand: #15803d;
+      --zone-fill: rgba(249, 115, 22, 0.24);
     }
 
-    body.theme-ocean {
-      --bg-grad-1: #cffafe;
-      --bg-grad-2: #dbeafe;
-      --clock-rim: #0284c7;
+    :root[data-theme="ocean"] {
+      --bg: #ecfeff;
+      --bg-dot: #a5f3fc;
+      --card: #ffffff;
+      --surface: #f0f9ff;
+      --ink: #0f172a;
+      --mute: #0369a1;
+      --line: #7dd3fc;
+      --accent: #f59e0b;
+      --accent-dark: #b45309;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --clock-rim: #06b6d4;
+      --clock-rim-dark: #0e7490;
       --clock-face: #ffffff;
-      --clock-accent: #e0f2fe;
-      --hour-color: #f97316;
-      --minute-color: #2563eb;
-      --text-main: #0c4a6e;
+      --clock-tick: #0c4a6e;
+      --hour-hand: #f43f5e;
+      --minute-hand: #0284c7;
+      --zone-fill: rgba(6, 182, 212, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    [hidden] {
+      display: none !important;
     }
 
     body {
-      font-family: 'Nunito', sans-serif;
-      background: linear-gradient(135deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 100%);
-      color: var(--text-main);
-      min-height: 100vh;
+      margin: 0;
+      min-height: 100dvh;
+      font-family: "Fredoka", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: env(safe-area-inset-top, 8px) 10px env(safe-area-inset-bottom, 16px);
       overflow-x: hidden;
-      transition: background 0.5s ease;
-      user-select: none;
     }
 
-    h1, h2, h3, .font-display {
-      font-family: 'Fredoka', sans-serif;
+    .app-shell {
+      width: 100%;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    /* Smooth Clock Hand Rotation */
-    .clock-hand {
-      transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
-      transform-origin: 200px 200px;
+    /* =========================================================================
+       2. TOP HUD BAR
+       ========================================================================= */
+    .hud-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 20px;
+      padding: 8px 12px;
+      box-shadow: 0 4px 0 var(--line);
     }
 
-    /* Gentle wiggle when answer is wrong */
-    @keyframes gentleWiggle {
-      0%, 100% { transform: rotate(0deg); }
-      20% { transform: rotate(-4deg); }
-      40% { transform: rotate(4deg); }
-      60% { transform: rotate(-3deg); }
-      80% { transform: rotate(3deg); }
-    }
-    .wiggle {
-      animation: gentleWiggle 0.55s ease-in-out;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    /* Pop-in animation */
-    @keyframes popIn {
-      0% { transform: scale(0.85); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .pop-in {
-      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-
-    /* Owl gentle float */
-    @keyframes floatOwl {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-5px); }
-    }
-    .owl-float {
-      animation: floatOwl 3s ease-in-out infinite;
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      box-shadow: 0 3px 0 #b45309;
+      flex-shrink: 0;
     }
 
-    /* Soundwave bars for listening indicator */
-    @keyframes soundWave {
-      0%, 100% { height: 6px; }
-      50% { height: 22px; }
+    .brand-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.1;
     }
-    .wave-bar {
-      width: 4px;
-      border-radius: 9999px;
-      background-color: #ffffff;
-      animation: soundWave 0.7s ease-in-out infinite;
-    }
-    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
-    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
-    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
-    .wave-bar:nth-child(5) { animation-delay: 0.2s; }
 
-    /* Tactile 3D-style Kid Buttons */
+    .brand-sub {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--mute);
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 40px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 2px solid var(--line);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .hud-pill.stars {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .hud-pill.streak {
+      background: #ffe4e6;
+      border-color: #fb7185;
+      color: #9f1239;
+    }
+
     .btn-3d {
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
-    }
-    .btn-3d:active:not(:disabled) {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 rgba(0,0,0,0.2) !important;
+      font: inherit;
+      font-weight: 700;
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      padding: 8px 14px;
+      min-height: 44px;
+      cursor: pointer;
+      touch-action: manipulation;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 3px 0 var(--line);
+      transition: transform 0.08s, box-shadow 0.08s, background-color 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
-    /* Confetti Canvas */
-    #confetti-canvas {
-      position: fixed;
-      top: 0;
-      left: 0;
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--line);
+    }
+
+    .btn-3d:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-accent {
+      background: linear-gradient(180deg, #fbbf24, #f59e0b);
+      border-color: #b45309;
+      color: #ffffff;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 4px 0 #b45309;
+    }
+
+    .btn-accent:active:not(:disabled) {
+      box-shadow: 0 1px 0 #b45309;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #3b82f6, #2563eb);
+      border-color: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 4px 0 #1d4ed8;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      box-shadow: 0 1px 0 #1d4ed8;
+    }
+
+    .btn-ok {
+      background: linear-gradient(180deg, #22c55e, #16a34a);
+      border-color: #15803d;
+      color: #ffffff;
+      box-shadow: 0 4px 0 #15803d;
+    }
+
+    .btn-ok:active:not(:disabled) {
+      box-shadow: 0 1px 0 #15803d;
+    }
+
+    .btn-xray[aria-pressed="true"] {
+      background: linear-gradient(180deg, #0ea5e9, #0284c7);
+      border-color: #0369a1;
+      color: #ffffff;
+      box-shadow: 0 3px 0 #0369a1;
+    }
+
+    /* =========================================================================
+       3. MAIN STAGE GRID (Clock Stage + Controls Dock)
+       ========================================================================= */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 780px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 24px;
+      padding: 14px;
+      box-shadow: 0 5px 0 var(--line);
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .progress-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--mute);
+    }
+
+    .progress-track {
+      height: 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 2px solid var(--line);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #22c55e);
+      transition: width 0.3s ease;
+    }
+
+    .theme-select {
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 6px 10px;
+      min-height: 40px;
+      border-radius: 12px;
+      border: 2px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    /* Professor Hoot Mascot & Speech Bubble */
+    .hoot-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .hoot-avatar {
+      width: 74px;
+      height: 74px;
+      flex-shrink: 0;
+    }
+
+    .hoot-svg {
+      width: 74px;
+      height: 74px;
+      overflow: visible;
+    }
+
+    @keyframes hootBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes hootCelebrate {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-8px) rotate(-6deg); }
+      75% { transform: translateY(-8px) rotate(6deg); }
+    }
+
+    @keyframes hootEncourage {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    @keyframes wingFlap {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-16deg); }
+    }
+
+    .hoot-body-grp {
+      animation: hootBob 2.8s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    .hoot-svg.happy .hoot-body-grp {
+      animation: hootCelebrate 0.55s ease-in-out 2;
+    }
+
+    .hoot-svg.happy .wing-left {
+      animation: wingFlap 0.3s ease-in-out 4;
+      transform-origin: 26px 56px;
+    }
+
+    .hoot-svg.happy .wing-right {
+      animation: wingFlap 0.3s ease-in-out 4 reverse;
+      transform-origin: 74px 56px;
+    }
+
+    .hoot-svg.encouraging .hoot-body-grp {
+      animation: hootEncourage 0.4s ease-in-out 2;
+    }
+
+    .hoot-svg.listening .hoot-ear-glow {
+      fill: #ef4444;
+    }
+
+    .hoot-svg.speaking .hoot-beak {
+      transform: scaleY(1.25);
+      transform-origin: 50px 52px;
+    }
+
+    .speech-bubble {
+      flex: 1;
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: 18px;
+      padding: 10px 14px;
+      position: relative;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+    }
+
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      left: -10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 8px 10px 8px 0;
+      border-style: solid;
+      border-color: transparent var(--line) transparent transparent;
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      left: -7px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-width: 6px 8px 6px 0;
+      border-style: solid;
+      border-color: transparent var(--surface) transparent transparent;
+    }
+
+    .mascot-text {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .mascot-text.ok {
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .mascot-text.bad {
+      color: var(--bad);
+      font-weight: 700;
+    }
+
+    /* SVG Analog Clock Stage */
+    .clock-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 0 6px;
+    }
+
+    .clock-wrap {
+      width: min(316px, 75vw);
+      height: min(316px, 75vw);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes clockPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes clockWiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-3.5deg); }
+      75% { transform: rotate(3.5deg); }
+    }
+
+    .clock-wrap.pop {
+      animation: clockPop 0.45s ease;
+    }
+
+    .clock-wrap.wiggle {
+      animation: clockWiggle 0.4s ease;
+    }
+
+    #analog-clock {
       width: 100%;
       height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.14));
+    }
+
+    .clock-hand {
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: 150px 150px;
+    }
+
+    .clock-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .quest-ctrl-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .quest-ctrl-bar .btn-3d {
+      min-height: 44px;
+      font-size: 0.92rem;
+      padding: 6px 10px;
+    }
+
+    .mascot-text.paused {
+      color: var(--accent-dark);
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       4. RIGHT DOCK: VOICE MIC + DIGITAL CLOCK KEYPAD
+       ========================================================================= */
+    .controls-dock {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    .voice-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .voice-badges-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .live-switch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 420px) {
+      .live-switch-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .live-switch-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .live-switch-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--mute);
+    }
+
+    .live-mode-select {
+      width: 100%;
+      min-height: 40px;
+      border-radius: 12px;
+      border: 2px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #dcfce7;
+      border: 1.5px solid #22c55e;
+      color: #166534;
+    }
+
+    .mode-pill.web {
+      background: #dbeafe;
+      border-color: #3b82f6;
+      color: #1e40af;
+    }
+
+    .mode-pill.off {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      color: #475569;
+    }
+
+    .voice-btn {
+      width: 100%;
+      min-height: 58px;
+      font-size: 1.15rem;
+      border-radius: 18px;
+    }
+
+    @keyframes pulseListen {
+      0%, 100% { box-shadow: 0 4px 0 #9f1239, 0 0 0 0 rgba(244, 63, 94, 0.45); }
+      50% { box-shadow: 0 4px 0 #9f1239, 0 0 0 9px rgba(244, 63, 94, 0); }
+    }
+
+    .voice-btn.listening {
+      background: linear-gradient(180deg, #f43f5e, #e11d48);
+      border-color: #9f1239;
+      color: #ffffff;
+      animation: pulseListen 1.2s infinite;
+    }
+
+    .transcript-pill {
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--mute);
+      text-align: center;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Digital Clock Display [ HH ] : [ MM ] */
+    .digital-display {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #0f172a;
+      border: 3px solid #334155;
+      border-radius: 18px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+
+    .time-slot {
+      width: 82px;
+      height: 56px;
+      border-radius: 12px;
+      border: 3px solid #475569;
+      background: #1e293b;
+      color: #f8fafc;
+      font: inherit;
+      font-size: 1.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .time-slot.active {
+      border-color: #fbbf24;
+      background: #27354f;
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.3);
+    }
+
+    .time-slot.hour-slot {
+      color: #fca5a5;
+    }
+
+    .time-slot.min-slot {
+      color: #93c5fd;
+    }
+
+    .time-colon {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #fbbf24;
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .key-btn {
+      min-height: 48px;
+      font-size: 1.35rem;
+      border-radius: 14px;
+      padding: 8px 0;
+    }
+
+    .key-btn.clear-key {
+      font-size: 1rem;
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    .key-btn.check-key {
+      font-size: 1rem;
+    }
+
+    /* =========================================================================
+       5. MODALS (Start Quest Setup & Quest Complete Summary)
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+      overflow-y: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 510px;
+      background: var(--card);
+      border: 3px solid var(--line);
+      border-radius: 26px;
+      padding: 18px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      max-height: 92dvh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 430px) {
+      .level-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .level-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 2px solid var(--line);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-height: 54px;
+      cursor: pointer;
+      touch-action: manipulation;
+      font: inherit;
+      color: var(--ink);
+    }
+
+    .level-btn strong {
+      font-size: 0.96rem;
+    }
+
+    .level-btn span {
+      font-size: 0.78rem;
+      color: var(--mute);
+      font-weight: 500;
+    }
+
+    .level-btn[aria-pressed="true"] {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #ffffff;
+    }
+
+    .level-btn[aria-pressed="true"] span {
+      color: #e0f2fe;
+    }
+
+    .length-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .len-pill {
+      flex: 1;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 2px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .len-pill[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent-dark);
+      color: #ffffff;
+    }
+
+    .len-input {
+      width: 68px;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 2px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 700;
+      text-align: center;
+      font-size: 1rem;
+    }
+
+    .voice-split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 460px) {
+      .voice-split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mode-select {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 14px;
+      border: 2px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .summary-stat {
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      padding: 10px 6px;
+    }
+
+    .summary-stat strong {
+      display: block;
+      font-size: 1.35rem;
+      color: var(--ink);
+    }
+
+    .summary-stat span {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--mute);
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
       pointer-events: none;
       z-index: 60;
     }
   </style>
 </head>
-<body class="flex flex-col justify-between p-2 sm:p-4">
-
-  <!-- Confetti Overlay Canvas -->
+<body>
   <canvas id="confetti-canvas"></canvas>
 
-  <!-- Initial Start Overlay (Unlocks Browser Audio, TTS & Lets User Configure Quest) -->
-  <div id="welcome-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
-    <div class="bg-white text-slate-800 rounded-3xl max-w-md w-full p-6 sm:p-7 text-center shadow-2xl border-4 border-amber-400 pop-in">
-      <!-- Friendly Owl SVG -->
-      <div class="w-20 h-20 mx-auto mb-2 owl-float">
-        <svg viewBox="0 0 120 120" class="w-full h-full">
-          <circle cx="60" cy="65" r="44" fill="#8b5cf6"/>
-          <ellipse cx="60" cy="76" rx="28" ry="26" fill="#ede9fe"/>
-          <polygon points="24,34 36,16 48,32" fill="#7c3aed"/>
-          <polygon points="96,34 84,16 72,32" fill="#7c3aed"/>
-          <circle cx="44" cy="54" r="15" fill="#ffffff" stroke="#4c1d95" stroke-width="3"/>
-          <circle cx="76" cy="54" r="15" fill="#ffffff" stroke="#4c1d95" stroke-width="3"/>
-          <circle cx="46" cy="54" r="7" fill="#1e293b"/>
-          <circle cx="74" cy="54" r="7" fill="#1e293b"/>
-          <circle cx="48" cy="51" r="2.5" fill="#ffffff"/>
-          <circle cx="76" cy="51" r="2.5" fill="#ffffff"/>
-          <polygon points="54,63 66,63 60,74" fill="#f59e0b"/>
-          <polygon points="60,12 22,26 60,38 98,26" fill="#1e293b"/>
-          <rect x="44" y="29" width="32" height="8" rx="3" fill="#334155"/>
-          <line x1="92" y1="27" x2="96" y2="43" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <h1 class="text-3xl sm:text-4xl font-bold text-indigo-900 mb-1">Time Quest!</h1>
-      <p class="text-slate-600 font-semibold text-sm sm:text-base mb-4">
-        Read the analog clock with <span class="text-indigo-600 font-bold">Professor Hoot</span> using your <span class="text-sky-600 font-bold">voice</span> or <span class="text-emerald-600 font-bold">keypad</span>!
-      </p>
-
-      <!-- Quick Quest Setup inside Welcome Modal -->
-      <div class="bg-indigo-50/90 border-2 border-indigo-200 rounded-2xl p-3.5 mb-5 text-left space-y-3">
-        <!-- Difficulty Level Picker inside Start Modal -->
+  <div class="app-shell">
+    <!-- =====================================================================
+         1. TOP HUD BAR
+         ===================================================================== -->
+    <header class="hud-bar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">🦉</div>
         <div>
-          <label for="welcome-level-select" class="block text-xs font-extrabold uppercase tracking-wider text-indigo-800 mb-1">
-            Difficulty Level
-          </label>
-          <select id="welcome-level-select" class="w-full bg-white border-2 border-indigo-300 text-indigo-900 font-bold text-xs sm:text-sm rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-indigo-500 cursor-pointer">
-            <option value="1">Lv 1: Explorer (:00 & :30)</option>
-            <option value="2">Lv 2: Adventurer (:15 & :45)</option>
-            <option value="3">Lv 3: Navigator (5 Mins)</option>
-            <option value="4">Lv 4: Time Master (1 Min)</option>
+          <h1 class="brand-title">Time Quest</h1>
+          <div class="brand-sub">with Professor Hoot</div>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <div class="hud-pill stars" title="Total Stars Earned">
+          <span>⭐</span>
+          <span id="hud-stars">0</span>
+        </div>
+        <div class="hud-pill streak" title="Current Streak">
+          <span>🔥</span>
+          <span id="hud-streak">0</span>
+        </div>
+        <button type="button" id="hud-xray-btn" class="btn-3d btn-xray" aria-pressed="false" title="Toggle Minute Hints">
+          <span>🔍</span>
+          <span id="hud-xray-label">X-Ray: OFF</span>
+        </button>
+        <button type="button" class="btn-3d btn-accent" id="open-quest-btn">
+          <span>🚀</span>
+          <span>New Quest</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         2. MAIN PLAY ARENA (Left: Clock & Mascot | Right: Voice & Keypad)
+         ===================================================================== -->
+    <main class="main-grid">
+      <!-- LEFT CARD: Progress, Professor Hoot & Analog Clock -->
+      <section class="card">
+        <div class="stage-header">
+          <div class="progress-wrap">
+            <div class="progress-labels">
+              <span id="quest-progress-label">Question 1 of 10</span>
+              <span id="level-badge-label">Level 1: Explorer</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="quest-progress-bar"></div>
+            </div>
+          </div>
+
+          <select id="theme-select" class="theme-select" aria-label="Clock Theme">
+            <option value="classic">🎨 Classic</option>
+            <option value="space">🚀 Space (10⭐)</option>
+            <option value="dino">🦕 Dino (25⭐)</option>
+            <option value="ocean">🐳 Ocean (45⭐)</option>
           </select>
         </div>
 
-        <!-- Quest Length Picker -->
-        <div>
-          <label class="block text-xs font-extrabold uppercase tracking-wider text-indigo-800 mb-1.5">
-            Quest Length (1 – 30 Questions)
-          </label>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" data-qpreset="5" class="welcome-q-preset px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-100 cursor-pointer">5</button>
-            <button type="button" data-qpreset="10" class="welcome-q-preset px-2.5 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 border border-indigo-600 text-white cursor-pointer">10</button>
-            <button type="button" data-qpreset="15" class="welcome-q-preset px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-100 cursor-pointer">15</button>
-            <button type="button" data-qpreset="20" class="welcome-q-preset px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-100 cursor-pointer">20</button>
-            <button type="button" data-qpreset="30" class="welcome-q-preset px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-100 cursor-pointer">30</button>
-            <input id="welcome-quest-input" type="number" min="1" max="30" value="10" aria-label="Custom Quest Questions" class="w-16 ml-auto px-2 py-1 rounded-lg border-2 border-indigo-300 bg-white text-center font-display font-bold text-indigo-900 text-sm focus:outline-none focus:border-indigo-500" />
+        <!-- Professor Hoot Mascot & Speech Bubble -->
+        <div class="hoot-row">
+          <div class="hoot-avatar">
+            <svg id="hoot-svg" class="hoot-svg" viewBox="0 0 100 100" aria-hidden="true">
+              <g class="hoot-body-grp">
+                <!-- Graduation Cap -->
+                <polygon points="50,6 82,18 50,28 18,18" fill="#1e293b" stroke="#0f172a" stroke-width="2" />
+                <rect x="34" y="21" width="32" height="8" rx="3" fill="#334155" />
+                <line x1="78" y1="19" x2="82" y2="33" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" />
+                <circle class="hoot-ear-glow" cx="82" cy="34" r="3.5" fill="#fbbf24" />
+                <!-- Owl Body -->
+                <ellipse cx="50" cy="60" rx="28" ry="30" fill="#d97706" stroke="#92400e" stroke-width="3" />
+                <!-- Belly -->
+                <ellipse cx="50" cy="67" rx="18" ry="20" fill="#fef3c7" />
+                <!-- Wings -->
+                <ellipse class="wing-left" cx="22" cy="60" rx="7" ry="16" fill="#b45309" stroke="#78350f" stroke-width="2.5" />
+                <ellipse class="wing-right" cx="78" cy="60" rx="7" ry="16" fill="#b45309" stroke="#78350f" stroke-width="2.5" />
+                <!-- Big Owl Eyes -->
+                <circle cx="39" cy="43" r="11" fill="#ffffff" stroke="#78350f" stroke-width="2.5" />
+                <circle cx="61" cy="43" r="11" fill="#ffffff" stroke="#78350f" stroke-width="2.5" />
+                <circle cx="40" cy="43" r="5" fill="#0f172a" />
+                <circle cx="60" cy="43" r="5" fill="#0f172a" />
+                <circle cx="42" cy="41" r="1.8" fill="#ffffff" />
+                <circle cx="62" cy="41" r="1.8" fill="#ffffff" />
+                <!-- Beak -->
+                <polygon class="hoot-beak" points="45,50 55,50 50,59" fill="#f59e0b" stroke="#b45309" stroke-width="1.5" />
+                <!-- Feet -->
+                <ellipse cx="40" cy="90" rx="7" ry="4" fill="#f59e0b" stroke="#b4530f" stroke-width="2" />
+                <ellipse cx="60" cy="90" rx="7" ry="4" fill="#f59e0b" stroke="#b4530f" stroke-width="2" />
+              </g>
+            </svg>
+          </div>
+          <div class="speech-bubble" aria-live="polite">
+            <p id="mascot-message" class="mascot-text">Welcome! Configure your quest to start reading the clock!</p>
           </div>
         </div>
 
-        <!-- Voice Mode Switch -->
-        <div class="flex items-center justify-between pt-1 border-t border-indigo-200/70">
-          <div>
-            <span class="block text-xs font-extrabold uppercase tracking-wider text-indigo-800">Voice Mode</span>
-            <span class="text-[11px] font-semibold text-slate-500">Ask aloud & listen for spoken answers</span>
+        <!-- SVG Analog Clock Stage -->
+        <div class="clock-stage">
+          <div id="clock-wrap" class="clock-wrap">
+            <svg id="analog-clock" viewBox="0 0 300 300" role="img" aria-label="Analog Clock Face">
+              <!-- Outer Bezel -->
+              <circle cx="150" cy="150" r="142" fill="var(--clock-rim)" stroke="var(--clock-rim-dark)" stroke-width="6" />
+              <!-- Clock Dial Face -->
+              <circle cx="150" cy="150" r="128" fill="var(--clock-face)" stroke="var(--line)" stroke-width="3" />
+
+              <!-- Hour Pizza-Slice Zone Highlight -->
+              <path id="hour-zone-wedge" d="" fill="var(--zone-fill)" hidden />
+
+              <!-- 60 Minute & Hour Tick Marks -->
+              <g id="clock-ticks"></g>
+
+              <!-- 1 to 12 Hour Numbers -->
+              <g id="clock-numbers"></g>
+
+              <!-- Clock Hands (Hour = Short Stubby Red/Coral, Minute = Long Sleek Royal Blue) -->
+              <g id="hour-hand" class="clock-hand">
+                <rect x="144" y="82" width="12" height="74" rx="6" fill="var(--hour-hand)" stroke="#7f1d1d" stroke-width="2" />
+                <polygon points="150,72 141,87 159,87" fill="var(--hour-hand)" />
+              </g>
+
+              <g id="minute-hand" class="clock-hand">
+                <rect x="146.5" y="42" width="7" height="114" rx="3.5" fill="var(--minute-hand)" stroke="#1e3a8a" stroke-width="1.5" />
+                <polygon points="150,31 144,45 156,45" fill="var(--minute-hand)" />
+              </g>
+
+              <!-- Center Cap -->
+              <circle cx="150" cy="150" r="10" fill="#fbbf24" stroke="#92400e" stroke-width="3" />
+
+              <!-- FOREGROUND MINUTE HELPER PILL BADGES (00, 05, 10 ... 55) RENDERED ABOVE CLOCK FACE & TICKS -->
+              <g id="minute-helpers" hidden></g>
+            </svg>
           </div>
-          <button id="welcome-voice-toggle" type="button" class="px-3.5 py-1.5 rounded-xl font-display font-bold text-sm bg-sky-500 text-white shadow-sm cursor-pointer">
-            🎙️ Voice: ON
+
+          <div class="clock-toolbar">
+            <button type="button" id="xray-toggle-btn" class="btn-3d btn-xray" aria-pressed="false">
+              <span>🔍</span>
+              <span id="xray-btn-label">X-Ray Hints: OFF</span>
+            </button>
+            <button type="button" id="ask-again-btn" class="btn-3d">
+              <span>🔊</span>
+              <span>Ask Again</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT CARD: Voice Mic + Digital Clock Keypad -->
+      <section class="card controls-dock">
+        <!-- Voice Section -->
+        <div class="voice-panel">
+          <div class="live-switch-grid">
+            <div class="live-switch-group">
+              <label class="live-switch-label" for="live-tts-select">🔊 Voice Output (Speaker)</label>
+              <select id="live-tts-select" class="live-mode-select">
+                <option value="local">🔒 On-Device Voice</option>
+                <option value="web">🌐 Web Voice</option>
+                <option value="off">🔇 Off (Silent)</option>
+              </select>
+            </div>
+            <div class="live-switch-group">
+              <label class="live-switch-label" for="live-stt-select">🎙️ Speech Input (Mic)</label>
+              <select id="live-stt-select" class="live-mode-select">
+                <option value="local">🔒 On-Device Speech</option>
+                <option value="web">🌐 Web Speech</option>
+                <option value="off">⌨️ Off (Keypad Only)</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" id="voice-mic-btn" class="btn-3d btn-primary voice-btn">
+            <span id="voice-mic-icon">🎙️</span>
+            <span id="voice-mic-label">Tap to Speak Time</span>
+          </button>
+
+          <div id="transcript-pill" class="transcript-pill" aria-live="polite">
+            Say the time (e.g. "three thirty") or use the keypad!
+          </div>
+
+          <div class="quest-ctrl-bar" aria-label="Quest Controls">
+            <button type="button" id="pause-quest-btn" class="btn-3d">
+              <span>⏸️</span>
+              <span id="pause-quest-label">Pause</span>
+            </button>
+            <button type="button" id="skip-quest-btn" class="btn-3d">
+              <span>⏭️</span>
+              <span>Skip</span>
+            </button>
+            <button type="button" id="stop-quest-btn" class="btn-3d">
+              <span>⏹️</span>
+              <span>Stop</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Digital Clock Display [ HH ] : [ MM ] & Keypad -->
+        <div>
+          <div class="digital-display" aria-label="Entered Time Display">
+            <button type="button" id="hour-slot-btn" class="time-slot hour-slot active" aria-label="Hours box">--</button>
+            <span class="time-colon">:</span>
+            <button type="button" id="min-slot-btn" class="time-slot min-slot" aria-label="Minutes box">--</button>
+          </div>
+
+          <div class="keypad-grid" id="keypad-grid">
+            <button type="button" class="btn-3d key-btn" data-digit="1">1</button>
+            <button type="button" class="btn-3d key-btn" data-digit="2">2</button>
+            <button type="button" class="btn-3d key-btn" data-digit="3">3</button>
+            <button type="button" class="btn-3d key-btn" data-digit="4">4</button>
+            <button type="button" class="btn-3d key-btn" data-digit="5">5</button>
+            <button type="button" class="btn-3d key-btn" data-digit="6">6</button>
+            <button type="button" class="btn-3d key-btn" data-digit="7">7</button>
+            <button type="button" class="btn-3d key-btn" data-digit="8">8</button>
+            <button type="button" class="btn-3d key-btn" data-digit="9">9</button>
+            <button type="button" class="btn-3d key-btn clear-key" id="key-clear-btn">⌫ Clear</button>
+            <button type="button" class="btn-3d key-btn" data-digit="0">0</button>
+            <button type="button" class="btn-3d btn-ok key-btn check-key" id="key-check-btn">✓ Check Answer</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =======================================================================
+       START QUEST SETUP MODAL (Opens on load & whenever New Quest is clicked)
+       ======================================================================= -->
+  <div id="setup-modal" class="modal-backdrop">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="setup-modal-title">
+      <div class="modal-header">
+        <h2 id="setup-modal-title">🦉 Start Your Time Quest!</h2>
+      </div>
+
+      <!-- 1. Difficulty Level Selector -->
+      <div class="form-group">
+        <span class="form-label">1. Choose Difficulty Level</span>
+        <div class="level-grid" id="level-grid">
+          <button type="button" class="level-btn" data-level="1" aria-pressed="true">
+            <strong>🌱 1. Explorer</strong>
+            <span>O'Clock (:00) &amp; Half-Past (:30)</span>
+          </button>
+          <button type="button" class="level-btn" data-level="2" aria-pressed="false">
+            <strong>🧭 2. Adventurer</strong>
+            <span>Quarter-Past (:15) &amp; Quarter-To (:45)</span>
+          </button>
+          <button type="button" class="level-btn" data-level="3" aria-pressed="false">
+            <strong>🚀 3. Navigator</strong>
+            <span>5-Minute Intervals (:05, :10, :25...)</span>
+          </button>
+          <button type="button" class="level-btn" data-level="4" aria-pressed="false">
+            <strong>👑 4. Time Master</strong>
+            <span>Any Minute (1-Min Precision)</span>
           </button>
         </div>
       </div>
 
-      <button id="start-game-btn" class="btn-3d w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-display text-2xl font-bold shadow-[0_5px_0_#b45309] cursor-pointer">
-        ▶ Start Quest!
+      <!-- 2. Quest Length Selector -->
+      <div class="form-group">
+        <label class="form-label" for="quest-length-input">2. Quest Length (1–30 Questions)</label>
+        <div class="length-row" id="length-pills">
+          <button type="button" class="len-pill" data-len="5" aria-pressed="false">5</button>
+          <button type="button" class="len-pill" data-len="10" aria-pressed="true">10</button>
+          <button type="button" class="len-pill" data-len="15" aria-pressed="false">15</button>
+          <button type="button" class="len-pill" data-len="20" aria-pressed="false">20</button>
+          <button type="button" class="len-pill" data-len="30" aria-pressed="false">30</button>
+          <input type="number" id="quest-length-input" class="len-input" min="1" max="30" value="10" aria-label="Custom number of questions (1 to 30)" />
+        </div>
+      </div>
+
+      <!-- 3. Separate Voice Output (Speaker) & Speech Input (Mic) Processing -->
+      <div class="voice-split-grid">
+        <div class="form-group">
+          <label class="form-label" for="tts-mode-select">3A. Voice Output (Speaker)</label>
+          <select id="tts-mode-select" class="mode-select">
+            <option value="local">🔒 On-Device Voice</option>
+            <option value="web">🌐 Web Voice</option>
+            <option value="off">🔇 Off (Silent)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="stt-mode-select">3B. Speech Input (Mic)</label>
+          <select id="stt-mode-select" class="mode-select">
+            <option value="local">🔒 On-Device Speech</option>
+            <option value="web">🌐 Web Speech</option>
+            <option value="off">⌨️ Off (Keypad Only)</option>
+          </select>
+        </div>
+      </div>
+
+      <small style="color: var(--mute); font-weight: 600; line-height: 1.3;">
+        🔒 On-Device keeps speech recognition &amp; OS voices local on your device (with Web Audio chime &amp; keypad fallbacks).
+      </small>
+
+      <button type="button" id="launch-quest-btn" class="btn-3d btn-accent" style="width: 100%; font-size: 1.25rem; padding: 12px;">
+        ▶ Launch Quest!
       </button>
     </div>
   </div>
 
-  <!-- Quest Complete Summary Modal -->
-  <div id="quest-complete-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
-    <div class="bg-white text-slate-800 rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border-4 border-emerald-400 pop-in">
-      <div class="text-6xl mb-2">🏆</div>
-      <h2 class="text-3xl sm:text-4xl font-display font-bold text-emerald-700 mb-1">Quest Complete!</h2>
-      <p id="quest-summary-subtitle" class="text-slate-600 font-bold text-sm sm:text-base mb-5">
-        Amazing work with Professor Hoot!
+  <!-- =======================================================================
+       QUEST COMPLETE SUMMARY MODAL
+       ======================================================================= -->
+  <div id="summary-modal" class="modal-backdrop" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="summary-modal-title">
+      <div class="modal-header">
+        <h2 id="summary-modal-title">🎉 Quest Complete!</h2>
+      </div>
+      <p id="summary-tagline" style="margin: 0; font-weight: 600; font-size: 1.05rem;">
+        Hoot-hooray! You finished your Time Quest!
       </p>
-
-      <div class="grid grid-cols-2 gap-3 mb-6">
-        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3">
-          <div class="text-xs font-extrabold uppercase text-amber-700">Score</div>
-          <div id="summary-score" class="font-display text-2xl sm:text-3xl font-bold text-amber-900">10 / 10</div>
+      <div class="summary-grid">
+        <div class="summary-stat">
+          <strong id="sum-score">0 / 10</strong>
+          <span id="sum-accuracy">100% Accuracy</span>
         </div>
-        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3">
-          <div class="text-xs font-extrabold uppercase text-emerald-700">Accuracy</div>
-          <div id="summary-accuracy" class="font-display text-2xl sm:text-3xl font-bold text-emerald-900">100%</div>
+        <div class="summary-stat">
+          <strong id="sum-stars">+0 ⭐</strong>
+          <span>Stars Earned</span>
         </div>
-        <div class="bg-yellow-50 border-2 border-yellow-200 rounded-2xl p-3">
-          <div class="text-xs font-extrabold uppercase text-yellow-700">Stars Earned</div>
-          <div id="summary-stars" class="font-display text-2xl sm:text-3xl font-bold text-yellow-900">+30 ⭐</div>
-        </div>
-        <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-3">
-          <div class="text-xs font-extrabold uppercase text-orange-700">Best Streak</div>
-          <div id="summary-streak" class="font-display text-2xl sm:text-3xl font-bold text-orange-900">10 🔥</div>
+        <div class="summary-stat">
+          <strong id="sum-streak">0 🔥</strong>
+          <span>Best Streak</span>
         </div>
       </div>
-
-      <button id="start-new-quest-btn" type="button" class="btn-3d w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-display text-2xl font-bold shadow-[0_5px_0_#065f46] cursor-pointer">
+      <button type="button" id="start-new-quest-btn" class="btn-3d btn-accent" style="width: 100%; font-size: 1.2rem; padding: 12px;">
         🚀 Start New Quest
       </button>
     </div>
   </div>
 
-  <!-- Top Navigation, Quest Configuration & Gamification HUD -->
-  <header class="max-w-5xl w-full mx-auto bg-white/95 backdrop-blur-md rounded-2xl shadow-md border-2 border-amber-200 px-3 py-2 sm:px-4 sm:py-2.5 flex flex-col gap-2 text-slate-800">
-    <!-- Row 1: Brand, Level, Voice Mode Switch, Stats, Theme -->
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <!-- Brand & Level Selector -->
-      <div class="flex items-center gap-2">
-        <div class="bg-amber-400 text-white px-2.5 py-1.5 rounded-xl shadow-inner font-display font-bold text-base sm:text-lg flex items-center gap-1">
-          <span>⏰</span>
-          <span class="hidden sm:inline">Time Quest</span>
-        </div>
-
-        <select id="level-select" aria-label="Select Difficulty Level" class="bg-indigo-50 border-2 border-indigo-200 text-indigo-900 font-bold text-xs sm:text-sm rounded-xl px-2 py-1.5 focus:outline-none focus:border-indigo-500 cursor-pointer">
-          <option value="1">Lv 1: Explorer (:00 & :30)</option>
-          <option value="2">Lv 2: Adventurer (:15 & :45)</option>
-          <option value="3">Lv 3: Navigator (5 Mins)</option>
-          <option value="4">Lv 4: Time Master (1 Min)</option>
-        </select>
-      </div>
-
-      <!-- Controls & Stats -->
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        <!-- New Quest Setup Button -->
-        <button id="open-new-quest-btn" type="button" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border-2 border-amber-400 bg-amber-100 hover:bg-amber-200 text-amber-900 font-display font-bold text-xs sm:text-sm transition-colors cursor-pointer" title="Configure & Start a New Quest">
-          <span>🚀</span>
-          <span>New Quest</span>
-        </button>
-
-        <!-- Prominent Voice Mode Enable/Disable Toggle -->
-        <button id="voice-mode-toggle-btn" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border-2 font-display font-bold text-xs sm:text-sm transition-colors cursor-pointer bg-sky-100 border-sky-400 text-sky-900" title="Enable or Disable Voice Prompts & Mic">
-          <span id="voice-mode-icon">🎙️</span>
-          <span id="voice-mode-text">Voice: ON</span>
-        </button>
-
-        <!-- Streak -->
-        <div class="flex items-center gap-1 bg-orange-100 border border-orange-300 px-2 py-1 rounded-xl" title="Current Streak">
-          <span class="text-sm sm:text-base">🔥</span>
-          <span id="streak-count" class="font-display font-bold text-orange-700 text-sm sm:text-base">0</span>
-        </div>
-
-        <!-- Stars -->
-        <div class="flex items-center gap-1 bg-yellow-100 border border-yellow-300 px-2 py-1 rounded-xl" title="Total Stars Earned">
-          <span class="text-sm sm:text-base">⭐</span>
-          <span id="star-count" class="font-display font-bold text-amber-700 text-sm sm:text-base">0</span>
-        </div>
-
-        <!-- Theme Selector -->
-        <select id="theme-select" aria-label="Select Clock Theme" class="bg-purple-50 border-2 border-purple-200 text-purple-900 font-bold text-xs sm:text-sm rounded-xl px-2 py-1.5 cursor-pointer">
-          <option value="classic">☀️ Sunny</option>
-          <option value="space" data-req="5">🚀 Space (5⭐)</option>
-          <option value="dino" data-req="12">🦖 Dino (12⭐)</option>
-          <option value="ocean" data-req="20">🐳 Ocean (20⭐)</option>
-        </select>
-
-        <!-- Sound Effects Mute/Unmute -->
-        <button id="sound-toggle-btn" type="button" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-bold text-base cursor-pointer" title="Mute/Unmute Sound Effects">
-          🔊
-        </button>
-      </div>
-    </div>
-
-    <!-- Row 2: Configurable Quest Length (up to 30) & Live Progress Bar -->
-    <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/80 text-xs sm:text-sm">
-      <!-- Quest Length Controls -->
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <span class="font-extrabold text-slate-600">Quest Goal:</span>
-        <button type="button" data-preset="5" class="quest-preset-btn px-2 py-0.5 rounded-lg font-bold border border-slate-300 bg-slate-100 hover:bg-indigo-100 text-slate-700 cursor-pointer">5</button>
-        <button type="button" data-preset="10" class="quest-preset-btn px-2 py-0.5 rounded-lg font-bold border border-indigo-500 bg-indigo-600 text-white cursor-pointer">10</button>
-        <button type="button" data-preset="15" class="quest-preset-btn px-2 py-0.5 rounded-lg font-bold border border-slate-300 bg-slate-100 hover:bg-indigo-100 text-slate-700 cursor-pointer">15</button>
-        <button type="button" data-preset="20" class="quest-preset-btn px-2 py-0.5 rounded-lg font-bold border border-slate-300 bg-slate-100 hover:bg-indigo-100 text-slate-700 cursor-pointer">20</button>
-        <button type="button" data-preset="30" class="quest-preset-btn px-2 py-0.5 rounded-lg font-bold border border-slate-300 bg-slate-100 hover:bg-indigo-100 text-slate-700 cursor-pointer">30</button>
-        <div class="flex items-center gap-1 ml-1">
-          <input id="quest-length-input" type="number" min="1" max="30" value="10" aria-label="Quest Questions Count (1 to 30)" class="w-14 px-1.5 py-0.5 rounded-lg border-2 border-indigo-200 bg-white text-center font-display font-bold text-indigo-900 focus:outline-none focus:border-indigo-500" />
-          <span class="text-[11px] font-bold text-slate-400">max 30</span>
-        </div>
-      </div>
-
-      <!-- Live Quest Progress Bar -->
-      <div class="flex items-center gap-2 flex-1 min-w-[180px] max-w-xs ml-auto">
-        <span id="quest-progress-label" class="font-display font-bold text-indigo-900 whitespace-nowrap">
-          Question 1 of 10
-        </span>
-        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
-          <div id="quest-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-500 transition-all duration-500 rounded-full" style="width: 10%;"></div>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Interactive Stage -->
-  <main class="max-w-5xl w-full mx-auto my-auto py-2 sm:py-3 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-center">
-
-    <!-- Left Column: Analog Clock & Color Legend (7 cols on desktop) -->
-    <section class="lg:col-span-7 flex flex-col items-center justify-center">
-      <!-- Clock Card -->
-      <div id="clock-container" class="relative w-full max-w-[350px] sm:max-w-[410px] aspect-square flex items-center justify-center">
-        <svg id="analog-clock" viewBox="0 0 400 400" class="w-full h-full drop-shadow-xl">
-          <!-- Layer 1: Outer Decorative Rim & Face -->
-          <circle cx="200" cy="200" r="196" fill="var(--clock-rim)" />
-          <circle cx="200" cy="200" r="180" fill="var(--clock-face)" stroke="#e2e8f0" stroke-width="3" />
-
-          <!-- Layer 2: Theme Watermark Icon in center background -->
-          <text id="theme-watermark" x="200" y="148" text-anchor="middle" font-size="34" opacity="0.16">☀️</text>
-
-          <!-- Layer 3: X-Ray Hour "Pizza Slice" Zone Highlight -->
-          <path id="hour-zone-wedge" d="" fill="rgba(239, 68, 68, 0.16)" stroke="rgba(239, 68, 68, 0.45)" stroke-width="2" stroke-dasharray="5,5" class="transition-opacity duration-300 opacity-0" />
-
-          <!-- Layer 4: Tick Marks & Primary 1-12 Hour Numbers -->
-          <g id="clock-ticks"></g>
-          <g id="clock-numbers"></g>
-
-          <!-- Layer 5 (ON TOP OF FACE & TICKS): High-Contrast Minute Hint Badges -->
-          <g id="minute-helpers" class="transition-opacity duration-300"></g>
-
-          <!-- Layer 6: Clock Hands -->
-          <!-- Hour Hand (Shorter, Thicker, Coral/Red) -->
-          <g id="hour-hand" class="clock-hand">
-            <line x1="200" y1="212" x2="200" y2="116" stroke="var(--hour-color)" stroke-width="14" stroke-linecap="round" />
-            <circle cx="200" cy="116" r="7" fill="var(--hour-color)" />
-          </g>
-
-          <!-- Minute Hand (Longer, Sleeker, Blue) -->
-          <g id="minute-hand" class="clock-hand">
-            <line x1="200" y1="218" x2="200" y2="74" stroke="var(--minute-color)" stroke-width="9" stroke-linecap="round" />
-            <circle cx="200" cy="74" r="5" fill="var(--minute-color)" />
-          </g>
-
-          <!-- Layer 7: Center Pin -->
-          <circle cx="200" cy="200" r="14" fill="#1e293b" />
-          <circle cx="200" cy="200" r="6" fill="#fbbf24" />
-        </svg>
-      </div>
-
-      <!-- Hand Color Legend + X-Ray Hint Button -->
-      <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mt-2">
-        <div id="hand-legend" class="flex items-center gap-3 bg-white/95 px-3.5 py-1.5 rounded-full shadow-sm border border-slate-200 text-xs sm:text-sm font-bold text-slate-700">
-          <span class="flex items-center gap-1.5">
-            <span class="w-3.5 h-3.5 rounded-full inline-block" style="background: var(--hour-color)"></span>
-            Short = Hour
-          </span>
-          <span class="text-slate-300">|</span>
-          <span class="flex items-center gap-1.5">
-            <span class="w-3.5 h-3.5 rounded-full inline-block" style="background: var(--minute-color)"></span>
-            Long = Minute
-          </span>
-        </div>
-
-        <button id="hint-btn" type="button" aria-pressed="false" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-400 font-display font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full shadow-[0_3px_0_#d97706] cursor-pointer flex items-center gap-1 transition-colors">
-          <span>🔍</span> <span id="hint-btn-label">X-Ray Hints: OFF</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- Right Column: Professor Hoot, Voice Mic & Keypad (5 cols on desktop) -->
-    <section class="lg:col-span-5 flex flex-col gap-3">
-
-      <!-- Mascot & Feedback Speech Bubble -->
-      <div class="bg-white/95 rounded-3xl p-3.5 sm:p-4 shadow-md border-2 border-indigo-200 flex items-center gap-3">
-        <!-- Mini Owl Avatar -->
-        <div id="mascot-avatar" class="w-16 h-16 shrink-0 owl-float">
-          <svg viewBox="0 0 120 120" class="w-full h-full">
-            <circle cx="60" cy="65" r="44" fill="#8b5cf6"/>
-            <ellipse cx="60" cy="76" rx="28" ry="26" fill="#ede9fe"/>
-            <polygon points="24,34 36,16 48,32" fill="#7c3aed"/>
-            <polygon points="96,34 84,16 72,32" fill="#7c3aed"/>
-            <circle cx="44" cy="54" r="15" fill="#ffffff" stroke="#4c1d95" stroke-width="3"/>
-            <circle cx="76" cy="54" r="15" fill="#ffffff" stroke="#4c1d95" stroke-width="3"/>
-            <circle cx="46" cy="54" r="7" fill="#1e293b"/>
-            <circle cx="74" cy="54" r="7" fill="#1e293b"/>
-            <circle cx="48" cy="51" r="2.5" fill="#ffffff"/>
-            <circle cx="76" cy="51" r="2.5" fill="#ffffff"/>
-            <polygon points="54,63 66,63 60,74" fill="#f59e0b"/>
-            <polygon points="60,12 22,26 60,38 98,26" fill="#1e293b"/>
-          </svg>
-        </div>
-
-        <div class="flex-1 min-w-0">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-500">Professor Hoot</span>
-            <button id="replay-prompt-btn" type="button" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded-lg cursor-pointer" title="Hear question again">
-              🔁 Ask Again
-            </button>
-          </div>
-          <p id="mascot-message" class="text-slate-800 font-bold text-sm sm:text-base leading-snug mt-0.5">
-            What time is it? Speak your answer or type it below!
-          </p>
-        </div>
-      </div>
-
-      <!-- Voice Input Card (Always Enabled when Voice Mode is ON; clearly shows status when OFF) -->
-      <div id="voice-card" class="bg-white/95 rounded-3xl p-3.5 sm:p-4 shadow-md border-2 border-sky-200 flex flex-col items-center gap-2 transition-all">
-        <button id="voice-btn" type="button" class="btn-3d w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-display font-bold text-lg sm:text-xl shadow-[0_4px_0_#1e3a8a] flex items-center justify-center gap-3 cursor-pointer">
-          <span id="mic-icon" class="text-2xl">🎙️</span>
-          <span id="voice-btn-label">Tap to Speak Time</span>
-          <!-- Animated Wave (Visible when listening) -->
-          <span id="voice-wave" class="hidden items-center gap-1 h-6 ml-1">
-            <span class="wave-bar"></span>
-            <span class="wave-bar"></span>
-            <span class="wave-bar"></span>
-            <span class="wave-bar"></span>
-          </span>
-        </button>
-
-        <!-- Live Transcript / Status Pill -->
-        <div id="speech-status-pill" class="w-full text-center text-xs sm:text-sm font-bold text-slate-600 bg-slate-100 rounded-xl py-1.5 px-3 truncate">
-          Tap "Speak Time" or type on the keypad!
-        </div>
-      </div>
-
-      <!-- Digital Keypad Card -->
-      <div class="bg-white/95 rounded-3xl p-3.5 sm:p-4 shadow-md border-2 border-emerald-200">
-        <!-- Digital Clock Display Boxes [ HH ] : [ MM ] -->
-        <div class="flex items-center justify-center gap-2 mb-3">
-          <button id="box-hour" type="button" class="w-20 h-14 rounded-2xl bg-red-50 border-4 border-red-400 font-display text-3xl font-bold text-red-600 flex items-center justify-center shadow-inner cursor-pointer transition-all">
-            --
-          </button>
-          <span class="font-display text-3xl font-bold text-slate-400 animate-pulse">:</span>
-          <button id="box-minute" type="button" class="w-20 h-14 rounded-2xl bg-slate-100 border-4 border-slate-300 font-display text-3xl font-bold text-blue-600 flex items-center justify-center shadow-inner cursor-pointer transition-all">
-            --
-          </button>
-          <button id="clear-input-btn" type="button" class="ml-1 h-14 px-3 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-display font-bold text-sm cursor-pointer" title="Clear Numbers">
-            ⌫ Clear
-          </button>
-        </div>
-
-        <!-- 0-9 Number Pad Grid -->
-        <div class="grid grid-cols-5 gap-1.5 sm:gap-2 mb-3">
-          <button type="button" data-digit="1" class="num-key btn-3d py-2.5 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-800 font-display font-bold text-xl shadow-[0_3px_0_#cbd5e1] cursor-pointer">1</button>
-          <button type="button" data-digit="2" class="num-key btn-3d py-2.5 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-800 font-display font-bold text-xl shadow-[0_3px_0_#cbd5e1] cursor-pointer">2</button>
-          <button type="button" data-digit="3" class="num-key btn-3d py-2.5 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-800 font-display font-bold text-xl shadow-[0_3px_0_#cbd5e1] cursor-pointer">3</button>
-          <button type="button" data-digit="4" class="num-key btn-3d py-2.5 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-800 font-display font-bold text-xl shadow-[0_3px_0_#cbd5e1] cursor-pointer">4</button>
-          <button type="button" data-digit="5" class="num-key btn-3d py-2.5 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-800 font-display font-bold text-xl shadow-[0_3px_0_#cbd5e1] cursor-pointer">5</button>
-          <button type="button" data-digit="6" class="num-key btn-3d py-2.5 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-800 font-display font-bold text-xl shadow-[0_3px_0_#cbd5e1] cursor-pointer">6</button>
-          <button type="button" data-digit="7" class="num-key btn-3d py-2.5 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-800 font-display font-bold text-xl shadow-[0_3px_0_#cbd5e1] cursor-pointer">7</button>
-          <button type="button" data-digit="8" class="num-key btn-3d py-2.5 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-800 font-display font-bold text-xl shadow-[0_3px_0_#cbd5e1] cursor-pointer">8</button>
-          <button type="button" data-digit="9" class="num-key btn-3d py-2.5 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-800 font-display font-bold text-xl shadow-[0_3px_0_#cbd5e1] cursor-pointer">9</button>
-          <button type="button" data-digit="0" class="num-key btn-3d py-2.5 rounded-xl bg-slate-100 hover:bg-indigo-100 text-slate-800 font-display font-bold text-xl shadow-[0_3px_0_#cbd5e1] cursor-pointer">0</button>
-        </div>
-
-        <!-- Check Answer Action Button -->
-        <button id="check-answer-btn" type="button" class="btn-3d w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-display font-bold text-xl shadow-[0_4px_0_#065f46] cursor-pointer">
-          ✅ Check Answer
-        </button>
-      </div>
-
-    </section>
-  </main>
-
-  <!-- Subtle Footer -->
-  <footer class="text-center text-xs font-bold opacity-75 py-1">
-    Answer any question by speaking OR typing numbers on the keypad / keyboard!
-  </footer>
-
   <script>
-    /**
-     * ============================================================================
-     * TIME QUEST WITH PROFESSOR HOOT - UPDATED SINGLE-FILE APPLICATION
-     * ============================================================================
-     */
+    (function () {
+      'use strict';
 
-    // --- 1. APPLICATION STATE ---
-    const state = {
-      targetHour: 3,
-      targetMinute: 0,
-      level: 1,
-      stars: 0,
-      streak: 0,
-      bestQuestStreak: 0,
-      theme: 'classic',
-      soundEnabled: true,
-      voiceEnabled: true, // Enable / Disable Voice Mode (TTS + SpeechRecognition)
-      xrayEnabled: false, // Persistent X-Ray Hints toggle (ON/OFF across questions)
-      isListening: false,
-      isRoundTransitioning: false,
-      // Configurable Quest State
-      questTotal: 10,
-      questCurrent: 1,
-      questCorrectFirstTry: 0,
-      questStarsEarned: 0,
-      currentQuestionHadMistake: false,
-      // Keypad state
-      activeField: 'hour', // 'hour' or 'minute'
-      hourDigits: '',
-      minuteDigits: ''
-    };
+      // =========================================================================
+      // 1. PERSISTED SETTINGS & APPLICATION STATE
+      // =========================================================================
+      var STORAGE_KEY = 'timequest.hoot.v3';
 
-    // Load saved progress & preferences safely
-    try {
-      const saved = JSON.parse(localStorage.getItem('timeQuestSave_v2'));
-      if (saved) {
-        state.stars = saved.stars || 0;
-        state.level = saved.level || 1;
-        state.theme = saved.theme || 'classic';
-        if (typeof saved.voiceEnabled === 'boolean') state.voiceEnabled = saved.voiceEnabled;
-        if (typeof saved.xrayEnabled === 'boolean') state.xrayEnabled = saved.xrayEnabled;
-        if (typeof saved.questTotal === 'number' && saved.questTotal >= 1 && saved.questTotal <= 30) {
-          state.questTotal = saved.questTotal;
+      var THEME_UNLOCK_STARS = {
+        classic: 0,
+        space: 10,
+        dino: 25,
+        ocean: 45
+      };
+
+      var state = {
+        level: 1,
+        questTotal: 10,
+        questCurrent: 1,
+        questFirstTryCorrect: 0,
+        questStarsEarned: 0,
+        bestQuestStreak: 0,
+        stars: 0,
+        streak: 0,
+        theme: 'classic',
+        ttsMode: 'local', // 'local' | 'web' | 'off'
+        sttMode: 'local', // 'local' | 'web' | 'off'
+        xrayOn: false,
+        targetHour: 3,
+        targetMinute: 0,
+        hadMistakeThisRound: false,
+        isSpeaking: false,
+        isListening: false,
+        isTransitioning: false,
+        isPaused: false,
+        isStopped: false,
+        resumeAction: null,
+        activeField: 'hour', // 'hour' | 'minute'
+        hourInput: '',
+        minuteInput: ''
+      };
+
+      function loadSavedState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var saved = JSON.parse(raw);
+          if (saved && typeof saved === 'object') {
+            if ([1, 2, 3, 4].indexOf(saved.level) !== -1) state.level = saved.level;
+            if (typeof saved.questTotal === 'number' && saved.questTotal >= 1 && saved.questTotal <= 30) {
+              state.questTotal = Math.round(saved.questTotal);
+            }
+            if (typeof saved.stars === 'number' && saved.stars >= 0) state.stars = Math.floor(saved.stars);
+            if (['classic', 'space', 'dino', 'ocean'].indexOf(saved.theme) !== -1) state.theme = saved.theme;
+            if (['local', 'web', 'off'].indexOf(saved.ttsMode) !== -1) state.ttsMode = saved.ttsMode;
+            if (['local', 'web', 'off'].indexOf(saved.sttMode) !== -1) state.sttMode = saved.sttMode;
+            if (typeof saved.xrayOn === 'boolean') state.xrayOn = saved.xrayOn;
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            level: state.level,
+            questTotal: state.questTotal,
+            stars: state.stars,
+            theme: state.theme,
+            ttsMode: state.ttsMode,
+            sttMode: state.sttMode,
+            xrayOn: state.xrayOn
+          }));
+        } catch (e) {}
+      }
+
+      function el(id) {
+        return document.getElementById(id);
+      }
+
+      // =========================================================================
+      // 2. SCREEN WAKE LOCK API
+      // =========================================================================
+      var wakeLockSentinel = null;
+
+      function requestWakeLock() {
+        if (!('wakeLock' in navigator)) return;
+        navigator.wakeLock.request('screen').then(function (sentinel) {
+          wakeLockSentinel = sentinel;
+          sentinel.addEventListener('release', function () {
+            wakeLockSentinel = null;
+          });
+        }).catch(function () {});
+      }
+
+      function releaseWakeLock() {
+        if (wakeLockSentinel) {
+          try { wakeLockSentinel.release(); } catch (e) {}
+          wakeLockSentinel = null;
         }
       }
-    } catch (e) {
-      console.warn('LocalStorage unavailable:', e);
-    }
 
-    function saveProgress() {
-      try {
-        localStorage.setItem('timeQuestSave_v2', JSON.stringify({
-          stars: state.stars,
-          level: state.level,
-          theme: state.theme,
-          voiceEnabled: state.voiceEnabled,
-          xrayEnabled: state.xrayEnabled,
-          questTotal: state.questTotal
-        }));
-      } catch (e) {}
-    }
-
-    // --- 2. DOM ELEMENT REFERENCES ---
-    const welcomeModal = document.getElementById('welcome-modal');
-    const welcomeLevelSelect = document.getElementById('welcome-level-select');
-    const welcomeQuestInput = document.getElementById('welcome-quest-input');
-    const welcomeVoiceToggle = document.getElementById('welcome-voice-toggle');
-    const startGameBtn = document.getElementById('start-game-btn');
-    const openNewQuestBtn = document.getElementById('open-new-quest-btn');
-
-    const questCompleteModal = document.getElementById('quest-complete-modal');
-    const startNewQuestBtn = document.getElementById('start-new-quest-btn');
-    const questLengthInput = document.getElementById('quest-length-input');
-    const questProgressLabel = document.getElementById('quest-progress-label');
-    const questProgressBar = document.getElementById('quest-progress-bar');
-
-    const levelSelect = document.getElementById('level-select');
-    const themeSelect = document.getElementById('theme-select');
-    const voiceModeToggleBtn = document.getElementById('voice-mode-toggle-btn');
-    const voiceModeIcon = document.getElementById('voice-mode-icon');
-    const voiceModeText = document.getElementById('voice-mode-text');
-    const soundToggleBtn = document.getElementById('sound-toggle-btn');
-    const streakCountEl = document.getElementById('streak-count');
-    const starCountEl = document.getElementById('star-count');
-
-    const clockContainer = document.getElementById('clock-container');
-    const clockTicksEl = document.getElementById('clock-ticks');
-    const clockNumbersEl = document.getElementById('clock-numbers');
-    const minuteHelpersEl = document.getElementById('minute-helpers');
-    const hourZoneWedge = document.getElementById('hour-zone-wedge');
-    const hourHandEl = document.getElementById('hour-hand');
-    const minuteHandEl = document.getElementById('minute-hand');
-    const themeWatermarkEl = document.getElementById('theme-watermark');
-    const hintBtn = document.getElementById('hint-btn');
-    const hintBtnLabel = document.getElementById('hint-btn-label');
-    const voiceBtnLabel = document.getElementById('voice-btn-label');
-    const voiceWave = document.getElementById('voice-wave');
-    const micIcon = document.getElementById('mic-icon');
-    const speechStatusPill = document.getElementById('speech-status-pill');
-
-    const boxHour = document.getElementById('box-hour');
-    const boxMinute = document.getElementById('box-minute');
-    const clearInputBtn = document.getElementById('clear-input-btn');
-    const checkAnswerBtn = document.getElementById('check-answer-btn');
-
-    // --- 3. WEB AUDIO API SYNTHESIZER (BEEPS & SOUND EFFECTS) ---
-    let audioCtx = null;
-
-    function ensureAudioContext() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          audioCtx = new AudioContextClass();
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && el('setup-modal').hidden && el('summary-modal').hidden && !wakeLockSentinel) {
+          requestWakeLock();
         }
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-    }
-
-    function playListeningBeep() {
-      if (!state.soundEnabled || !state.voiceEnabled) return;
-      ensureAudioContext();
-      if (!audioCtx) return;
-
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(587.33, now); // D5
-      osc.frequency.setValueAtTime(880, now + 0.09); // A5
-
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.22, now + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-
-      osc.start(now);
-      osc.stop(now + 0.25);
-    }
-
-    function playSuccessChime() {
-      if (!state.soundEnabled) return;
-      ensureAudioContext();
-      if (!audioCtx) return;
-
-      const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
-      const now = audioCtx.currentTime;
-
-      notes.forEach((freq, idx) => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now + idx * 0.09);
-
-        gain.gain.setValueAtTime(0.001, now + idx * 0.09);
-        gain.gain.exponentialRampToValueAtTime(0.25, now + idx * 0.09 + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.35);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now + idx * 0.09);
-        osc.stop(now + idx * 0.09 + 0.36);
       });
-    }
 
-    function playGentleBoop() {
-      if (!state.soundEnabled) return;
-      ensureAudioContext();
-      if (!audioCtx) return;
+      // =========================================================================
+      // 3. WEB AUDIO API SOUND EFFECTS (Listening Beep, Melodic Chime, Success, Boop)
+      // =========================================================================
+      var audioCtx = null;
 
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(320, now);
-      osc.frequency.linearRampToValueAtTime(240, now + 0.25);
-
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.3);
-    }
-
-    // --- 4. ROCK-SOLID SPEECH RECOGNITION & TTS PIPELINE ---
-    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition = null;
-    let promptFallbackTimer = null;
-    let echoBufferTimer = null;
-    let latestTranscriptBuffer = '';
-    let hasProcessedFinalResult = false;
-    let speechCycleId = 0;
-
-    // Retain active SpeechSynthesisUtterance objects in module array to prevent Chromium GC truncation
-    const activeUtterances = [];
-    let cachedVoices = [];
-
-    function loadSpeechVoices() {
-      if (!('speechSynthesis' in window)) return;
-      const list = window.speechSynthesis.getVoices();
-      if (list && list.length > 0) {
-        cachedVoices = list;
+      function ensureAudio() {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!audioCtx && AC) audioCtx = new AC();
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        } catch (e) {}
       }
-    }
 
-    if ('speechSynthesis' in window) {
-      loadSpeechVoices();
-      window.speechSynthesis.onvoiceschanged = loadSpeechVoices;
-    }
+      function playListeningBeep() {
+        ensureAudio();
+        if (!audioCtx) return;
+        try {
+          var now = audioCtx.currentTime;
+          [660, 880].forEach(function (freq, idx) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+            gain.gain.exponentialRampToValueAtTime(0.2, now + idx * 0.09 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.14);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.09);
+            osc.stop(now + idx * 0.09 + 0.15);
+          });
+        } catch (e) {}
+      }
 
-    function cancelAllSpeech() {
-      speechCycleId += 1;
-      clearTimeout(promptFallbackTimer);
-      clearTimeout(echoBufferTimer);
-      activeUtterances.length = 0;
+      // Friendly melodic chime when On-Device Voice has zero local OS TTS voices
+      function playLocalPromptChime() {
+        ensureAudio();
+        if (!audioCtx) return;
+        try {
+          var now = audioCtx.currentTime;
+          [523.25, 659.25, 587.33].forEach(function (freq, idx) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.11 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.18);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.11);
+            osc.stop(now + idx * 0.11 + 0.2);
+          });
+        } catch (e) {}
+      }
+
+      function playSuccessChime() {
+        ensureAudio();
+        if (!audioCtx) return;
+        try {
+          var now = audioCtx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach(function (freq, idx) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.08 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.28);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.3);
+          });
+        } catch (e) {}
+      }
+
+      function playGentleBoop() {
+        ensureAudio();
+        if (!audioCtx) return;
+        try {
+          var now = audioCtx.currentTime;
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.exponentialRampToValueAtTime(195, now + 0.24);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } catch (e) {}
+      }
+
+      // =========================================================================
+      // 4. SVG ANALOG CLOCK BUILDER & FOREGROUND MINUTE BADGES
+      // =========================================================================
+      function buildAnalogClockSVG() {
+        var ticksGroup = el('clock-ticks');
+        var numbersGroup = el('clock-numbers');
+        var helpersGroup = el('minute-helpers');
+        var svgNS = 'http://www.w3.org/2000/svg';
+
+        ticksGroup.innerHTML = '';
+        numbersGroup.innerHTML = '';
+        helpersGroup.innerHTML = '';
+
+        // 1. 60 Minute & Hour Tick Marks
+        for (var m = 0; m < 60; m++) {
+          var angleRad = (m * 6 - 90) * (Math.PI / 180);
+          var isHour = m % 5 === 0;
+          var rOuter = 122;
+          var rInner = isHour ? 109 : 115;
+
+          var line = document.createElementNS(svgNS, 'line');
+          line.setAttribute('x1', (150 + rInner * Math.cos(angleRad)).toFixed(2));
+          line.setAttribute('y1', (150 + rInner * Math.sin(angleRad)).toFixed(2));
+          line.setAttribute('x2', (150 + rOuter * Math.cos(angleRad)).toFixed(2));
+          line.setAttribute('y2', (150 + rOuter * Math.sin(angleRad)).toFixed(2));
+          line.setAttribute('stroke', 'var(--clock-tick)');
+          line.setAttribute('stroke-width', isHour ? '3.5' : '1.6');
+          line.setAttribute('stroke-linecap', 'round');
+          ticksGroup.appendChild(line);
+        }
+
+        // 2. Hour Numbers (1 to 12) + Foreground High-Contrast Minute Pill Badges (00..55)
+        for (var h = 1; h <= 12; h++) {
+          var hAngle = (h * 30 - 90) * (Math.PI / 180);
+          var numR = 88;
+          var nx = 150 + numR * Math.cos(hAngle);
+          var ny = 150 + numR * Math.sin(hAngle);
+
+          var txt = document.createElementNS(svgNS, 'text');
+          txt.setAttribute('x', nx.toFixed(1));
+          txt.setAttribute('y', (ny + 7).toFixed(1));
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('font-size', '21');
+          txt.setAttribute('font-weight', '700');
+          txt.setAttribute('fill', 'var(--ink)');
+          txt.textContent = String(h);
+          numbersGroup.appendChild(txt);
+
+          // Foreground Minute Pill Badge placed at outer radius 133 above clock face & ticks
+          var minVal = (h % 12) * 5;
+          var minStr = minVal < 10 ? '0' + minVal : String(minVal);
+          var badgeR = 133;
+          var bx = 150 + badgeR * Math.cos(hAngle);
+          var by = 150 + badgeR * Math.sin(hAngle);
+
+          var pillRect = document.createElementNS(svgNS, 'rect');
+          pillRect.setAttribute('x', (bx - 13).toFixed(1));
+          pillRect.setAttribute('y', (by - 9.5).toFixed(1));
+          pillRect.setAttribute('width', '26');
+          pillRect.setAttribute('height', '19');
+          pillRect.setAttribute('rx', '9.5');
+          pillRect.setAttribute('fill', '#ffffff');
+          pillRect.setAttribute('stroke', '#1d4ed8');
+          pillRect.setAttribute('stroke-width', '2');
+          helpersGroup.appendChild(pillRect);
+
+          var pillTxt = document.createElementNS(svgNS, 'text');
+          pillTxt.setAttribute('x', bx.toFixed(1));
+          pillTxt.setAttribute('y', (by + 4).toFixed(1));
+          pillTxt.setAttribute('text-anchor', 'middle');
+          pillTxt.setAttribute('font-size', '11.5');
+          pillTxt.setAttribute('font-weight', '700');
+          pillTxt.setAttribute('fill', '#1e3a8a');
+          pillTxt.textContent = minStr;
+          helpersGroup.appendChild(pillTxt);
+        }
+      }
+
+      function updateHourZoneSlice(hour) {
+        var wedge = el('hour-zone-wedge');
+        var startDeg = ((hour % 12) * 30) - 90;
+        var endDeg = startDeg + 30;
+        var startRad = startDeg * (Math.PI / 180);
+        var endRad = endDeg * (Math.PI / 180);
+        var r = 125;
+
+        var x1 = 150 + r * Math.cos(startRad);
+        var y1 = 150 + r * Math.sin(startRad);
+        var x2 = 150 + r * Math.cos(endRad);
+        var y2 = 150 + r * Math.sin(endRad);
+
+        var d = 'M 150 150 L ' + x1.toFixed(1) + ' ' + y1.toFixed(1) +
+                ' A ' + r + ' ' + r + ' 0 0 1 ' + x2.toFixed(1) + ' ' + y2.toFixed(1) + ' Z';
+        wedge.setAttribute('d', d);
+      }
+
+      function syncScaffoldsUI() {
+        var helpersGroup = el('minute-helpers');
+        var wedge = el('hour-zone-wedge');
+        var xrayBtn = el('xray-toggle-btn');
+        var xrayLabel = el('xray-btn-label');
+        var hudXrayBtn = el('hud-xray-btn');
+        var hudXrayLabel = el('hud-xray-label');
+
+        if (state.xrayOn) {
+          helpersGroup.removeAttribute('hidden');
+          wedge.removeAttribute('hidden');
+          xrayBtn.setAttribute('aria-pressed', 'true');
+          xrayLabel.textContent = 'X-Ray Hints: ON';
+          hudXrayBtn.setAttribute('aria-pressed', 'true');
+          hudXrayLabel.textContent = 'X-Ray: ON';
+        } else {
+          helpersGroup.setAttribute('hidden', '');
+          if (state.level === 1) {
+            wedge.removeAttribute('hidden');
+          } else {
+            wedge.setAttribute('hidden', '');
+          }
+          xrayBtn.setAttribute('aria-pressed', 'false');
+          xrayLabel.textContent = 'X-Ray Hints: OFF';
+          hudXrayBtn.setAttribute('aria-pressed', 'false');
+          hudXrayLabel.textContent = 'X-Ray: OFF';
+        }
+
+        // Level 4 uses matching hand colors for full mastery; Levels 1-3 color-code Hour vs Minute
+        if (state.level === 4) {
+          document.documentElement.style.setProperty('--hour-hand', 'var(--ink)');
+          document.documentElement.style.setProperty('--minute-hand', 'var(--ink)');
+        } else {
+          document.documentElement.style.removeProperty('--hour-hand');
+          document.documentElement.style.removeProperty('--minute-hand');
+        }
+      }
+
+      // =========================================================================
+      // 5. NATURAL-LANGUAGE SPOKEN TIME PARSER (With Filler Word Stripping)
+      // =========================================================================
+      var WORD_NUMS = {
+        zero: 0, oh: 0, o: 0,
+        one: 1, won: 1,
+        two: 2, to: 2, too: 2,
+        three: 3, tree: 3,
+        four: 4, for: 4,
+        five: 5,
+        six: 6,
+        seven: 7,
+        eight: 8, ate: 8,
+        nine: 9,
+        ten: 10,
+        eleven: 11,
+        twelve: 12,
+        thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19,
+        twenty: 20, thirty: 30, forty: 40, fifty: 50
+      };
+
+      function wordsToNumber(tokens) {
+        if (!tokens || tokens.length === 0) return null;
+        if (tokens.length === 1) {
+          var t = tokens[0];
+          if (/^\d+$/.test(t)) return parseInt(t, 10);
+          return (t in WORD_NUMS) ? WORD_NUMS[t] : null;
+        }
+        if (tokens.length === 2) {
+          var a = tokens[0], b = tokens[1];
+          if ((a === 'oh' || a === 'o' || a === 'zero') && (b in WORD_NUMS)) return WORD_NUMS[b];
+          if (a in WORD_NUMS && b in WORD_NUMS) {
+            var va = WORD_NUMS[a], vb = WORD_NUMS[b];
+            if (va >= 20 && vb >= 1 && vb <= 9) return va + vb;
+          }
+        }
+        return null;
+      }
+
+      function parseSpokenTime(rawTranscript) {
+        if (!rawTranscript) return null;
+
+        // Strip conversational filler words
+        var clean = String(rawTranscript)
+          .toLowerCase()
+          .replace(/\b(?:um+|uh+|er+|hmm+|like|well|okay|ok|please|is\s+it|it(?:'s|\s+is)|the\s+time\s+is|the\s+answer\s+is|i\s+think)\b/g, ' ')
+          .replace(/[.,?!]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        if (!clean) return null;
+
+        // 1. Direct "HH:MM" pattern (e.g. "3:30", "11:05")
+        var colonMatch = clean.match(/\b(1[0-2]|0?[1-9])\s*:\s*([0-5]\d)\b/);
+        if (colonMatch) {
+          return {
+            hour: parseInt(colonMatch[1], 10),
+            minute: parseInt(colonMatch[2], 10)
+          };
+        }
+
+        // 2. Compact 3- or 4-digit string (e.g. "330" -> 3:30, "1215" -> 12:15)
+        var compactMatch = clean.match(/\b(1[0-2]|[1-9])([0-5]\d)\b/);
+        if (compactMatch) {
+          return {
+            hour: parseInt(compactMatch[1], 10),
+            minute: parseInt(compactMatch[2], 10)
+          };
+        }
+
+        // 3. "half past X" -> X:30
+        var halfMatch = clean.match(/\bhalf\s+past\s+([a-z0-9]+)\b/);
+        if (halfMatch) {
+          var hh = wordsToNumber([halfMatch[1]]);
+          if (hh >= 1 && hh <= 12) return { hour: hh, minute: 30 };
+        }
+
+        // 4. "quarter past X" -> X:15
+        var qPastMatch = clean.match(/\b(?:a\s+)?quarter\s+(?:past|after)\s+([a-z0-9]+)\b/);
+        if (qPastMatch) {
+          var qpH = wordsToNumber([qPastMatch[1]]);
+          if (qpH >= 1 && qpH <= 12) return { hour: qpH, minute: 15 };
+        }
+
+        // 5. "quarter to / till / before X" -> (X - 1):45
+        var qToMatch = clean.match(/\b(?:a\s+)?quarter\s+(?:to|till|before|of)\s+([a-z0-9]+)\b/);
+        if (qToMatch) {
+          var qtH = wordsToNumber([qToMatch[1]]);
+          if (qtH >= 1 && qtH <= 12) {
+            var prevH = qtH === 1 ? 12 : qtH - 1;
+            return { hour: prevH, minute: 45 };
+          }
+        }
+
+        // 6. "X o'clock" -> X:00
+        var oclockMatch = clean.match(/\b([a-z0-9]+)\s+o['\s-]?clock\b/);
+        if (oclockMatch) {
+          var ocH = wordsToNumber([oclockMatch[1]]);
+          if (ocH >= 1 && ocH <= 12) return { hour: ocH, minute: 0 };
+        }
+
+        // 7. General "<hour> <minute words>" e.g. "three thirty", "four oh five", "eleven twenty five"
+        var tokens = clean.split(' ').filter(Boolean);
+        if (tokens.length >= 1) {
+          var hVal = wordsToNumber([tokens[0]]);
+          if (hVal >= 1 && hVal <= 12) {
+            if (tokens.length === 1) {
+              return { hour: hVal, minute: 0 };
+            }
+            var mVal = wordsToNumber(tokens.slice(1, 3));
+            if (mVal !== null && mVal >= 0 && mVal <= 59) {
+              return { hour: hVal, minute: mVal };
+            }
+          }
+        }
+
+        return null;
+      }
+
+      // =========================================================================
+      // 6. SEPARATE VOICE OUTPUT (TTS) & SPEECH INPUT (STT) ENGINES
+      // =========================================================================
+      var activeUtterances = [];
+      var speechCycleId = 0;
+      var ttsSafetyTimer = null;
+      var echoBufferTimer = null;
+      var nextQuestionTimer = null;
+      var resetInputsTimer = null;
+      var SpeechRecAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+      var browserRec = null;
+      var browserLocalSupported = false;
+
+      // Offline-safe Vosk UMD script & model state
+      var VOSK_SCRIPT_URL = 'https://cdn.jsdelivr.net/npm/vosk-browser@0.0.8/dist/vosk.js';
+      var VOSK_MODEL_URLS = [
+        'vosk-model-small-en-us-0.15.tar.gz',
+        'https://ccoreilly.github.io/vosk-browser/models/vosk-model-small-en-us-0.15.tar.gz'
+      ];
+      var voskModel = null;
+      var voskModelPromise = null;
+      var voskStream = null;
+      var voskAudioCtx = null;
+      var voskSource = null;
+      var voskProcessor = null;
+      var voskRecognizer = null;
+
+      function setMascotMood(mood) {
+        var svg = el('hoot-svg');
+        if (svg) {
+          svg.setAttribute('class', 'hoot-svg' + (mood ? ' ' + mood : ''));
+        }
+      }
+
+      function updateVoiceStatusUI(listening) {
+        state.isListening = listening;
+        var btn = el('voice-mic-btn');
+        var icon = el('voice-mic-icon');
+        var label = el('voice-mic-label');
+
+        var inactive = state.isPaused || state.isStopped;
+        el('ask-again-btn').disabled = (state.ttsMode === 'off' || inactive);
+
+        if (state.isStopped) {
+          btn.disabled = false;
+          btn.classList.remove('listening');
+          icon.textContent = '🚀';
+          label.textContent = 'Start New Quest';
+          return;
+        }
+
+        if (state.isPaused) {
+          btn.disabled = false;
+          btn.classList.remove('listening');
+          icon.textContent = '▶️';
+          label.textContent = 'Paused — Tap to Resume';
+          return;
+        }
+
+        if (state.sttMode === 'off') {
+          btn.disabled = true;
+          btn.classList.remove('listening');
+          icon.textContent = '⌨️';
+          label.textContent = 'Speech Input OFF (Use Keypad)';
+          return;
+        }
+
+        btn.disabled = false;
+
+        if (listening) {
+          btn.classList.add('listening');
+          icon.textContent = '🛑';
+          label.textContent = 'Listening... Tap to Stop';
+          setMascotMood('listening');
+        } else {
+          btn.classList.remove('listening');
+          icon.textContent = '🎙️';
+          label.textContent = 'Tap to Speak Time';
+        }
+      }
+
+      function cancelAllSpeech() {
+        speechCycleId += 1;
+        clearTimeout(ttsSafetyTimer);
+        clearTimeout(echoBufferTimer);
+        clearTimeout(nextQuestionTimer);
+        clearTimeout(resetInputsTimer);
+        activeUtterances.length = 0;
+        state.isSpeaking = false;
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+      }
+
+      function stopAllListening() {
+        if (browserRec) {
+          try {
+            browserRec.onend = null;
+            browserRec.onresult = null;
+            browserRec.onerror = null;
+            browserRec.abort();
+          } catch (e) {}
+          browserRec = null;
+        }
+        if (voskRecognizer) {
+          try { voskRecognizer.remove(); } catch (e) {}
+          voskRecognizer = null;
+        }
+        updateVoiceStatusUI(false);
+      }
+
+      function closeVoskHardware() {
+        stopAllListening();
+        try { if (voskProcessor) { voskProcessor.onaudioprocess = null; voskProcessor.disconnect(); } } catch (e) {}
+        try { if (voskSource) voskSource.disconnect(); } catch (e) {}
+        try { if (voskStream) voskStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        try { if (voskAudioCtx && voskAudioCtx.state !== 'closed') voskAudioCtx.close(); } catch (e) {}
+        voskProcessor = null;
+        voskSource = null;
+        voskStream = null;
+        voskAudioCtx = null;
+      }
+
+      function pickPreferredVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        var voices = window.speechSynthesis.getVoices() || [];
+        if (state.ttsMode === 'local') {
+          var localEn = voices.filter(function (v) { return v.localService === true && /^en/i.test(v.lang); });
+          var anyLocal = voices.filter(function (v) { return v.localService === true; });
+          return localEn[0] || anyLocal[0] || null;
+        }
+        if (state.ttsMode === 'web') {
+          return voices.find(function (v) { return /^en[-_]US/i.test(v.lang); }) ||
+                 voices.find(function (v) { return /^en/i.test(v.lang); }) ||
+                 voices[0] || null;
+        }
+        return null;
+      }
+
       if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = pickPreferredVoice;
+      }
+
+      // Check Web Speech API processLocally support safely
+      if (SpeechRecAPI && typeof SpeechRecAPI.available === 'function') {
         try {
-          window.speechSynthesis.cancel();
+          SpeechRecAPI.available({ langs: ['en-US'], processLocally: true }).then(function (status) {
+            browserLocalSupported = (status === 'available');
+          }).catch(function () {});
         } catch (e) {}
       }
-    }
 
-    function stopListeningSafely() {
-      if (recognition) {
-        try {
-          recognition.abort();
-        } catch (e) {}
-      }
-      state.isListening = false;
-      updateVoiceUI(false);
-    }
-
-    function startListeningWithBeep(isUserGesture = false) {
-      if (!state.voiceEnabled || state.isRoundTransitioning) return;
-
-      if (!SpeechRecognitionAPI) {
-        speechStatusPill.textContent = 'Speech recognition not supported in this browser — use the keypad below!';
-        return;
-      }
-
-      // Strictly cancel any ongoing TTS so microphone never hears Professor Hoot
-      cancelAllSpeech();
-      stopListeningSafely();
-      playListeningBeep();
-
-      // Re-create a fresh SpeechRecognition instance for maximum browser reliability
-      recognition = createRecognitionInstance();
-
-      const startDelay = isUserGesture ? 150 : 280;
-      setTimeout(() => {
-        if (!state.voiceEnabled || state.isRoundTransitioning) return;
-        try {
-          recognition.start();
-        } catch (err) {
-          // Gracefully catch browser auto-start blocks without ever disabling the Talk button
-          console.warn('Mic start deferred until user tap:', err);
-          state.isListening = false;
-          updateVoiceUI(false);
-          speechStatusPill.textContent = 'Tap "Tap to Speak Time" to answer with your voice!';
-        }
-      }, startDelay);
-    }
-
-    /**
-     * Speaks an announcement reliably using SpeechSynthesis:
-     * - Strictly aborts SpeechRecognition before speaking to prevent echo loops
-     * - Stores utterance in activeUtterances[] so Chromium GC never drops onend
-     * - Invokes onCompleteCallback only after utterance.onend (+ 300ms echo buffer)
-     */
-    function speakAnnouncement(text, { listenAfter = false, onComplete = null } = {}) {
-      cancelAllSpeech();
-      stopListeningSafely();
-
-      const currentCycle = speechCycleId;
-
-      const finishCycle = () => {
-        if (currentCycle !== speechCycleId) return;
-        clearTimeout(promptFallbackTimer);
-
-        // ~300ms echo-prevention buffer after TTS finishes before mic or next round starts
-        echoBufferTimer = setTimeout(() => {
-          if (currentCycle !== speechCycleId) return;
-          if (typeof onComplete === 'function') {
-            onComplete();
-          }
-          if (listenAfter && state.voiceEnabled && !state.isRoundTransitioning) {
-            startListeningWithBeep(false);
-          }
-        }, 300);
-      };
-
-      if (!state.voiceEnabled || !state.soundEnabled || !('speechSynthesis' in window)) {
-        finishCycle();
-        return;
-      }
-
-      // Resume paused Chrome speechSynthesis queue if stuck
-      try {
-        if (window.speechSynthesis.paused) {
-          window.speechSynthesis.resume();
-        }
-      } catch (e) {}
-
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'en-US';
-      utterance.rate = 0.96;
-      utterance.pitch = 1.12;
-
-      if (cachedVoices.length === 0) loadSpeechVoices();
-      const preferredVoice = cachedVoices.find(v =>
-        v.lang.startsWith('en') && (v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Natural') || v.name.includes('Female'))
-      ) || cachedVoices.find(v => v.lang.startsWith('en'));
-      if (preferredVoice) {
-        utterance.voice = preferredVoice;
-      }
-
-      // Keep strong reference until finished
-      activeUtterances.push(utterance);
-
-      let settled = false;
-      const settleOnce = () => {
-        if (settled) return;
-        settled = true;
-        const idx = activeUtterances.indexOf(utterance);
-        if (idx !== -1) activeUtterances.splice(idx, 1);
-        finishCycle();
-      };
-
-      utterance.onend = settleOnce;
-      utterance.onerror = settleOnce;
-
-      // Safe fallback timeout proportional to text length (~85ms/char + 2200ms margin)
-      const estimatedMs = Math.max(2600, text.length * 85 + 2200);
-      promptFallbackTimer = setTimeout(settleOnce, estimatedMs);
-
-      // Small 60ms yield after speechSynthesis.cancel() avoids Chrome's silent-drop bug
-      setTimeout(() => {
-        if (currentCycle !== speechCycleId) return;
-        try {
-          window.speechSynthesis.speak(utterance);
-        } catch (err) {
-          settleOnce();
-        }
-      }, 60);
-    }
-
-      stopListeningSafely();
-      playListeningBeep();
-
-      // Re-create a fresh SpeechRecognition instance for maximum browser reliability
-      recognition = createRecognitionInstance();
-
-      const startDelay = isUserGesture ? 120 : 230;
-      setTimeout(() => {
-        if (!state.voiceEnabled || state.isRoundTransitioning) return;
-        try {
-          recognition.start();
-        } catch (err) {
-          // Gracefully catch browser auto-start blocks without ever disabling the Talk button
-          console.warn('Mic start deferred until user tap:', err);
-          state.isListening = false;
-          updateVoiceUI(false);
-          speechStatusPill.textContent = 'Tap "Tap to Speak Time" to answer with your voice!';
-        }
-      }, startDelay);
-    }
-
-    function speakAndMaybeListen(text, shouldListenAfter = false) {
-      clearTimeout(promptFallbackTimer);
-      stopListeningSafely();
-
-      if (!state.voiceEnabled) {
-        return;
-      }
-
-      if (!state.soundEnabled || !('speechSynthesis' in window)) {
-        if (shouldListenAfter) {
-          setTimeout(() => startListeningWithBeep(false), 300);
-        }
-        return;
-      }
-
-      window.speechSynthesis.cancel();
-
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 0.96;
-      utterance.pitch = 1.12;
-
-      const voices = window.speechSynthesis.getVoices();
-      const preferredVoice = voices.find(v =>
-        v.lang.startsWith('en') && (v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Female'))
-      ) || voices.find(v => v.lang.startsWith('en'));
-      if (preferredVoice) utterance.voice = preferredVoice;
-
-      let triggered = false;
-      const triggerNext = () => {
-        if (triggered) return;
-        triggered = true;
-        clearTimeout(promptFallbackTimer);
-        if (shouldListenAfter && state.voiceEnabled) {
-          startListeningWithBeep(false);
-        }
-      };
-
-      utterance.onend = triggerNext;
-      utterance.onerror = triggerNext;
-
-      // Fallback timer in case browser speechSynthesis.onend fails to fire
-      if (shouldListenAfter) {
-        promptFallbackTimer = setTimeout(triggerNext, 3200);
-      }
-
-      window.speechSynthesis.speak(utterance);
-    }
-
-    // --- 5. NATURAL LANGUAGE VOICE TIME PARSER ---
-    const WORD_TO_NUM = {
-      'zero': 0, 'oh': 0, 'o': 0,
-      'one': 1, 'two': 2, 'to': 2, 'too': 2, 'three': 3, 'tree': 3, 'four': 4, 'for': 4,
-      'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'ate': 8, 'nine': 9, 'ten': 10,
-      'eleven': 11, 'twelve': 12, 'thirteen': 13, 'fourteen': 14, 'fifteen': 15,
-      'sixteen': 16, 'seventeen': 17, 'eighteen': 18, 'nineteen': 19,
-      'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50
-    };
-
-    function wordsToNumber(str) {
-      const clean = str.trim().toLowerCase();
-      if (/^\d+$/.test(clean)) return parseInt(clean, 10);
-      if (WORD_TO_NUM[clean] !== undefined) return WORD_TO_NUM[clean];
-
-      const parts = clean.split(/[\s-]+/);
-      if (parts.length === 2 && WORD_TO_NUM[parts[0]] >= 20 && WORD_TO_NUM[parts[1]] < 10) {
-        return WORD_TO_NUM[parts[0]] + WORD_TO_NUM[parts[1]];
-      }
-      return NaN;
-    }
-
-    function parseSpokenTime(rawTranscript) {
-      let text = rawTranscript.toLowerCase()
-        .replace(/[.,!?]/g, '')
-        .replace(/\b(it is|it's|its|the time is|around|about|clock)\b/g, '')
-        .trim();
-
-      // 1. Direct HH:MM numeric match (e.g. "3:30", "12:15", "4:05")
-      const colonMatch = text.match(/\b(1[0-2]|[1-9]):([0-5]\d)\b/);
-      if (colonMatch) {
-        return { hour: parseInt(colonMatch[1], 10), minute: parseInt(colonMatch[2], 10) };
-      }
-
-      // 2. Compact 3- or 4-digit speech recognition output like "330" -> 3:30 or "1215" -> 12:15
-      const compactMatch = text.match(/^\b(1[0-2]|[1-9])([0-5]\d)\b$/);
-      if (compactMatch) {
-        return { hour: parseInt(compactMatch[1], 10), minute: parseInt(compactMatch[2], 10) };
-      }
-
-      // 3. "half past X"
-      const halfPastMatch = text.match(/half\s+past\s+([a-z0-9]+)/);
-      if (halfPastMatch) {
-        const h = wordsToNumber(halfPastMatch[1]);
-        if (h >= 1 && h <= 12) return { hour: h, minute: 30 };
-      }
-
-      // 4. "quarter past / after X"
-      const quarterPastMatch = text.match(/quarter\s+(?:past|after)\s+([a-z0-9]+)/);
-      if (quarterPastMatch) {
-        const h = wordsToNumber(quarterPastMatch[1]);
-        if (h >= 1 && h <= 12) return { hour: h, minute: 15 };
-      }
-
-      // 5. "quarter to / till / before X" -> (X - 1):45
-      const quarterToMatch = text.match(/quarter\s+(?:to|till|til|before|of)\s+([a-z0-9]+)/);
-      if (quarterToMatch) {
-        const nextH = wordsToNumber(quarterToMatch[1]);
-        if (nextH >= 1 && nextH <= 12) {
-          const actualH = nextH === 1 ? 12 : nextH - 1;
-          return { hour: actualH, minute: 45 };
-        }
-      }
-
-      // 6. "X o'clock" or "X o clock"
-      const oclockMatch = text.match(/\b([a-z0-9]+)\s+o'?\s*clock\b/);
-      if (oclockMatch) {
-        const h = wordsToNumber(oclockMatch[1]);
-        if (h >= 1 && h <= 12) return { hour: h, minute: 0 };
-      }
-
-      // 7. Tokenize words/numbers for patterns like "three thirty", "four oh five", "12 15", "three"
-      const tokens = text.split(/\s+/).filter(Boolean);
-      if (tokens.length >= 1) {
-        const h = wordsToNumber(tokens[0]);
-        if (h >= 1 && h <= 12) {
-          if (tokens.length === 1) {
-            return { hour: h, minute: 0 };
-          }
-          if ((tokens[1] === 'oh' || tokens[1] === 'o' || tokens[1] === 'zero' || tokens[1] === '0') && tokens[2]) {
-            const m = wordsToNumber(tokens[2]);
-            if (m >= 0 && m <= 9) return { hour: h, minute: m };
-          }
-          const minPhrase = tokens.slice(1).join(' ');
-          const m = wordsToNumber(minPhrase);
-          if (!isNaN(m) && m >= 0 && m <= 59) {
-            return { hour: h, minute: m };
-          }
-        }
-      }
-
-      return null;
-    }
-
-    function handleSpokenAnswer(transcript) {
-      const parsed = parseSpokenTime(transcript);
-      if (!parsed) {
-        const msg = `I heard "${transcript}" — try saying the hour and minutes like "three thirty"!`;
-        mascotMessageEl.textContent = msg;
-        speakAnnouncement(`I heard ${transcript}. Try saying it like, three thirty!`, { listenAfter: true });
-        return;
-      }
-
-      state.hourDigits = String(parsed.hour);
-      state.minuteDigits = String(parsed.minute).padStart(2, '0');
-      updateKeypadDisplay();
-
-      verifyTimeAnswer(parsed.hour, parsed.minute);
-    }
-
-    // --- 6. SVG ANALOG CLOCK BUILDER & FOREGROUND MINUTE BADGES ---
-    function buildClockFace() {
-      const svgNS = 'http://www.w3.org/2000/svg';
-      clockTicksEl.innerHTML = '';
-      clockNumbersEl.innerHTML = '';
-      minuteHelpersEl.innerHTML = '';
-
-      // 60 Minute & Hour Tick Marks (radius 148 to 164)
-      for (let i = 0; i < 60; i++) {
-        const angle = i * 6;
-        const isHourTick = i % 5 === 0;
-        const line = document.createElementNS(svgNS, 'line');
-        line.setAttribute('x1', '200');
-        line.setAttribute('y1', isHourTick ? '44' : '48');
-        line.setAttribute('x2', '200');
-        line.setAttribute('y2', isHourTick ? '60' : '56');
-        line.setAttribute('stroke', isHourTick ? '#334155' : '#94a3b8');
-        line.setAttribute('stroke-width', isHourTick ? '4.5' : '2');
-        line.setAttribute('stroke-linecap', 'round');
-        line.setAttribute('transform', `rotate(${angle} 200 200)`);
-        clockTicksEl.appendChild(line);
-      }
-
-      // 1-12 Hour Numbers (radius 114, safely inside tick marks)
-      for (let h = 1; h <= 12; h++) {
-        const angleRad = ((h * 30) - 90) * (Math.PI / 180);
-        const radius = 114;
-        const x = 200 + radius * Math.cos(angleRad);
-        const y = 200 + radius * Math.sin(angleRad);
-
-        const text = document.createElementNS(svgNS, 'text');
-        text.setAttribute('x', x);
-        text.setAttribute('y', y);
-        text.setAttribute('text-anchor', 'middle');
-        text.setAttribute('dominant-baseline', 'central');
-        text.setAttribute('font-family', 'Fredoka, sans-serif');
-        text.setAttribute('font-weight', '700');
-        text.setAttribute('font-size', '28');
-        text.setAttribute('fill', 'var(--text-main)');
-        text.textContent = h;
-        clockNumbersEl.appendChild(text);
-
-        // High-Contrast Foreground Minute Helper Badges (placed outside tick ring at radius 174, ON TOP of all clock layers)
-        const minVal = (h * 5) % 60;
-        const minLabel = minVal === 0 ? '00' : String(minVal).padStart(2, '0');
-        const helperRadius = 174;
-        const hx = 200 + helperRadius * Math.cos(angleRad);
-        const hy = 200 + helperRadius * Math.sin(angleRad);
-
-        const badgeGroup = document.createElementNS(svgNS, 'g');
-        badgeGroup.setAttribute('data-min', minVal);
-        badgeGroup.style.transition = 'opacity 0.25s ease';
-
-        // Crisp white pill background with royal-blue border so it NEVER blends into ticks or rim
-        const pill = document.createElementNS(svgNS, 'rect');
-        pill.setAttribute('x', hx - 14);
-        pill.setAttribute('y', hy - 10);
-        pill.setAttribute('width', '28');
-        pill.setAttribute('height', '20');
-        pill.setAttribute('rx', '7');
-        pill.setAttribute('fill', '#ffffff');
-        pill.setAttribute('stroke', '#1d4ed8');
-        pill.setAttribute('stroke-width', '2');
-
-        const helperText = document.createElementNS(svgNS, 'text');
-        helperText.setAttribute('x', hx);
-        helperText.setAttribute('y', hy + 0.5);
-        helperText.setAttribute('text-anchor', 'middle');
-        helperText.setAttribute('dominant-baseline', 'central');
-        helperText.setAttribute('font-family', 'Fredoka, sans-serif');
-        helperText.setAttribute('font-weight', '700');
-        helperText.setAttribute('font-size', '13');
-        helperText.setAttribute('fill', '#1e3a8a');
-        helperText.textContent = minLabel;
-
-        badgeGroup.appendChild(pill);
-        badgeGroup.appendChild(helperText);
-        minuteHelpersEl.appendChild(badgeGroup);
-      }
-    }
-
-    function updateHourZoneWedge(hour) {
-      const startDeg = (hour % 12) * 30 - 90;
-      const endDeg = startDeg + 30;
-      const r = 158;
-      const x1 = 200 + r * Math.cos(startDeg * Math.PI / 180);
-      const y1 = 200 + r * Math.sin(startDeg * Math.PI / 180);
-      const x2 = 200 + r * Math.cos(endDeg * Math.PI / 180);
-      const y2 = 200 + r * Math.sin(endDeg * Math.PI / 180);
-
-      const pathData = `M 200 200 L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z`;
-      hourZoneWedge.setAttribute('d', pathData);
-    }
-
-    function updateClockScaffolds() {
-      const lvl = state.level;
-      const badges = minuteHelpersEl.querySelectorAll('g[data-min]');
-
-      badges.forEach(el => {
-        const m = parseInt(el.getAttribute('data-min'), 10);
-        if (state.xrayEnabled) {
-          // Persistent X-Ray Hints ON: show all 00, 05, 10 ... 55 badges clearly
-          el.style.opacity = '1';
-        } else if (lvl === 1) {
-          el.style.opacity = (m === 0 || m === 30) ? '1' : '0';
-        } else if (lvl === 2) {
-          el.style.opacity = (m % 15 === 0) ? '1' : '0';
-        } else {
-          el.style.opacity = '0';
-        }
-      });
-
-      if (lvl === 1 || state.xrayEnabled) {
-        hourZoneWedge.classList.remove('opacity-0');
-        hourZoneWedge.classList.add('opacity-100');
-      } else {
-        hourZoneWedge.classList.remove('opacity-100');
-        hourZoneWedge.classList.add('opacity-0');
-      }
-
-      if (lvl === 4 && !state.xrayEnabled) {
-        hourHandEl.querySelector('line').setAttribute('stroke', 'var(--text-main)');
-        hourHandEl.querySelector('circle').setAttribute('fill', 'var(--text-main)');
-        minuteHandEl.querySelector('line').setAttribute('stroke', 'var(--text-main)');
-        minuteHandEl.querySelector('circle').setAttribute('fill', 'var(--text-main)');
-      } else {
-        hourHandEl.querySelector('line').setAttribute('stroke', 'var(--hour-color)');
-        hourHandEl.querySelector('circle').setAttribute('fill', 'var(--hour-color)');
-        minuteHandEl.querySelector('line').setAttribute('stroke', 'var(--minute-color)');
-        minuteHandEl.querySelector('circle').setAttribute('fill', 'var(--minute-color)');
-      }
-    }
-
-    function syncXrayButtonUI() {
-      hintBtn.setAttribute('aria-pressed', state.xrayEnabled ? 'true' : 'false');
-      if (state.xrayEnabled) {
-        hintBtn.className = 'btn-3d bg-blue-600 hover:bg-blue-700 text-white border-2 border-blue-800 font-display font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full shadow-[0_3px_0_#1e3a8a] cursor-pointer flex items-center gap-1 transition-colors';
-        hintBtnLabel.textContent = 'X-Ray Hints: ON';
-      } else {
-        hintBtn.className = 'btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-400 font-display font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full shadow-[0_3px_0_#d97706] cursor-pointer flex items-center gap-1 transition-colors';
-        hintBtnLabel.textContent = 'X-Ray Hints: OFF';
-      }
-    }
-
-    // --- 7. QUEST PROGRESSION & ROUND LOGIC ---
-    const VOICE_PROMPTS = [
-      "What time is it?",
-      "Can you tell me what time is on the clock?",
-      "Look at the clock! What time is it now?",
-      "Your turn! What time does the clock show?"
-    ];
-
-    function syncQuestLengthInputs(val) {
-      let parsed = parseInt(val, 10);
-      if (isNaN(parsed) || parsed < 1) parsed = 1;
-      if (parsed > 30) parsed = 30;
-
-      state.questTotal = parsed;
-      questLengthInput.value = String(parsed);
-      welcomeQuestInput.value = String(parsed);
-      saveProgress();
-
-      // Highlight matching preset pills in both header and Start Quest modal
-      document.querySelectorAll('.quest-preset-btn').forEach(btn => {
-        const p = parseInt(btn.getAttribute('data-preset'), 10);
-        if (p === parsed) {
-          btn.className = 'quest-preset-btn px-2 py-0.5 rounded-lg font-bold border border-indigo-500 bg-indigo-600 text-white cursor-pointer';
-        } else {
-          btn.className = 'quest-preset-btn px-2 py-0.5 rounded-lg font-bold border border-slate-300 bg-slate-100 hover:bg-indigo-100 text-slate-700 cursor-pointer';
-        }
-      });
-
-      document.querySelectorAll('.welcome-q-preset').forEach(btn => {
-        const p = parseInt(btn.getAttribute('data-qpreset'), 10);
-        if (p === parsed) {
-          btn.className = 'welcome-q-preset px-2.5 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 border border-indigo-600 text-white cursor-pointer';
-        } else {
-          btn.className = 'welcome-q-preset px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-100 cursor-pointer';
-        }
-      });
-    }
-
-    function setQuestTotal(val) {
-      syncQuestLengthInputs(val);
-      const isStartDialogClosed = welcomeModal.classList.contains('hidden');
-      resetQuest(isStartDialogClosed);
-    }
-
-    /**
-     * Opens the Start Quest setup modal pre-populated with the user's last saved quest settings
-     */
-    function openStartQuestDialog() {
-      cancelAllSpeech();
-      stopListeningSafely();
-      questCompleteModal.classList.add('hidden');
-
-      // Retain last selected inputs (Level, Quest Length, Voice Mode)
-      welcomeLevelSelect.value = String(state.level);
-      syncQuestLengthInputs(state.questTotal);
-      syncVoiceModeUI();
-
-      welcomeModal.classList.remove('hidden');
-    }
-
-    function updateQuestProgressUI() {
-      const displayQ = Math.min(state.questCurrent, state.questTotal);
-      questProgressLabel.textContent = `Question ${displayQ} of ${state.questTotal}`;
-      const pct = Math.round(((displayQ - 1) / state.questTotal) * 100);
-      questProgressBar.style.width = `${Math.max(8, pct)}%`;
-    }
-
-    function resetQuest(autoSpeakFirstRound = true) {
-      state.questCurrent = 1;
-      state.questCorrectFirstTry = 0;
-      state.questStarsEarned = 0;
-      state.bestQuestStreak = 0;
-      questCompleteModal.classList.add('hidden');
-      updateQuestProgressUI();
-      generateNewRound(autoSpeakFirstRound);
-    }
-
-    function showQuestCompleteSummary() {
-      cancelAllSpeech();
-      stopListeningSafely();
-      questProgressBar.style.width = '100%';
-      questProgressLabel.textContent = `Completed ${state.questTotal} of ${state.questTotal}!`;
-
-      const accuracy = Math.round((state.questCorrectFirstTry / state.questTotal) * 100);
-      document.getElementById('quest-summary-subtitle').textContent =
-        `You finished all ${state.questTotal} questions with Professor Hoot!`;
-      document.getElementById('summary-score').textContent =
-        `${state.questCorrectFirstTry} / ${state.questTotal}`;
-      document.getElementById('summary-accuracy').textContent = `${accuracy}%`;
-      document.getElementById('summary-stars').textContent = `+${state.questStarsEarned} ⭐`;
-      document.getElementById('summary-streak').textContent = `${state.bestQuestStreak} 🔥`;
-
-      questCompleteModal.classList.remove('hidden');
-      launchConfetti(140);
-      playSuccessChime();
-
-      if (state.voiceEnabled) {
-        speakAnnouncement(
-          `Quest complete! You scored ${state.questCorrectFirstTry} out of ${state.questTotal}, and earned ${state.questStarsEarned} stars!`,
-          { listenAfter: false }
-        );
-      }
-    }
-
-    function generateNewRound(autoSpeak = true) {
-      state.isRoundTransitioning = false;
-      state.currentQuestionHadMistake = false;
-      clearKeypad();
-      updateQuestProgressUI();
-
-      let newH = Math.floor(Math.random() * 12) + 1;
-      let newM = 0;
-
-      if (state.level === 1) {
-        newM = Math.random() < 0.5 ? 0 : 30;
-      } else if (state.level === 2) {
-        const quarters = [0, 15, 30, 45];
-        newM = quarters[Math.floor(Math.random() * quarters.length)];
-      } else if (state.level === 3) {
-        newM = Math.floor(Math.random() * 12) * 5;
-      } else {
-        newM = Math.floor(Math.random() * 60);
-      }
-
-      if (newH === state.targetHour && newM === state.targetMinute) {
-        newH = (newH % 12) + 1;
-      }
-
-      state.targetHour = newH;
-      state.targetMinute = newM;
-
-      const minuteAngle = newM * 6;
-      const hourAngle = ((newH % 12) * 30) + (newM * 0.5);
-
-      minuteHandEl.style.transform = `rotate(${minuteAngle}deg)`;
-      hourHandEl.style.transform = `rotate(${hourAngle}deg)`;
-
-      updateHourZoneWedge(newH);
-      updateClockScaffolds();
-
-      const promptText = VOICE_PROMPTS[Math.floor(Math.random() * VOICE_PROMPTS.length)];
-
-      if (state.voiceEnabled) {
-        mascotMessageEl.textContent = `${promptText} Speak or type your answer!`;
-        speechStatusPill.textContent = 'Ready — tap "Tap to Speak Time" or use keypad!';
-        speechStatusPill.className = 'w-full text-center text-xs sm:text-sm font-bold text-slate-600 bg-slate-100 rounded-xl py-1.5 px-3';
-        if (autoSpeak) {
-          speakAnnouncement(promptText, { listenAfter: true });
-        }
-      } else {
-        mascotMessageEl.textContent = `${promptText} Type the numbers on the keypad or keyboard!`;
-      }
-    }
-
-    function formatTimeDisplay(h, m) {
-      return `${h}:${String(m).padStart(2, '0')}`;
-    }
-
-    function formatTimeForSpeech(h, m) {
-      if (m === 0) return `${h} o'clock`;
-      if (m < 10) return `${h} oh ${m}`;
-      return `${h} ${m}`;
-    }
-
-    function verifyTimeAnswer(submittedHour, submittedMinute) {
-      if (state.isRoundTransitioning) return;
-
-      if (submittedHour === state.targetHour && submittedMinute === state.targetMinute) {
-        // CORRECT ANSWER!
-        state.isRoundTransitioning = true;
+      /**
+       * Speaks text according to state.ttsMode ('local' | 'web' | 'off'),
+       * retains utterance in activeUtterances[] to prevent Chromium GC,
+       * enforces a non-blocking watchdog timer, and triggers listening after a 300ms echo buffer.
+       */
+      function speakPromptOrPraise(text, options) {
+        var opts = options || {};
         cancelAllSpeech();
-        stopListeningSafely();
-        playSuccessChime();
+        stopAllListening();
 
-        const earnedStars = state.xrayEnabled ? 2 : 3;
-        state.stars += earnedStars;
-        state.questStarsEarned += earnedStars;
-        state.streak += 1;
-        if (state.streak > state.bestQuestStreak) {
-          state.bestQuestStreak = state.streak;
-        }
-        if (!state.currentQuestionHadMistake) {
-          state.questCorrectFirstTry += 1;
+        var myCycle = speechCycleId;
+        state.isSpeaking = true;
+        setMascotMood('speaking');
+
+        function completeAfterEchoBuffer() {
+          if (myCycle !== speechCycleId) return;
+          clearTimeout(ttsSafetyTimer);
+          state.isSpeaking = false;
+          setMascotMood('');
+
+          echoBufferTimer = setTimeout(function () {
+            if (myCycle !== speechCycleId) return;
+            if (typeof opts.onComplete === 'function') {
+              opts.onComplete();
+            }
+            if (opts.listenAfter && state.sttMode !== 'off' && !state.isTransitioning) {
+              startListeningWithBeep(false);
+            }
+          }, 300);
         }
 
-        saveProgress();
+        if (state.ttsMode === 'off') {
+          completeAfterEchoBuffer();
+          return;
+        }
+
+        var hasSynth = ('speechSynthesis' in window);
+        var selectedVoice = hasSynth ? pickPreferredVoice() : null;
+
+        // If On-Device Voice has zero local OS voices, play a pleasant melodic Web Audio chime cue
+        if (state.ttsMode === 'local' && !selectedVoice) {
+          playLocalPromptChime();
+          setTimeout(completeAfterEchoBuffer, 380);
+          return;
+        }
+
+        if (!hasSynth) {
+          completeAfterEchoBuffer();
+          return;
+        }
+
+        try {
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+        } catch (e) {}
+
+        var utter = new SpeechSynthesisUtterance(text);
+        utter.lang = (selectedVoice && selectedVoice.lang) || 'en-US';
+        utter.rate = 0.96;
+        utter.pitch = 1.08;
+        if (selectedVoice) utter.voice = selectedVoice;
+
+        activeUtterances.push(utter);
+
+        var finished = false;
+        function settleOnce() {
+          if (finished) return;
+          finished = true;
+          var idx = activeUtterances.indexOf(utter);
+          if (idx !== -1) activeUtterances.splice(idx, 1);
+          completeAfterEchoBuffer();
+        }
+
+        utter.onend = settleOnce;
+        utter.onerror = settleOnce;
+
+        var maxWaitMs = Math.max(2600, text.length * 85);
+        ttsSafetyTimer = setTimeout(settleOnce, maxWaitMs);
+
+        setTimeout(function () {
+          if (myCycle !== speechCycleId) return;
+          try {
+            window.speechSynthesis.speak(utter);
+          } catch (err) {
+            settleOnce();
+          }
+        }, 50);
+      }
+
+      // Safe UMD loader for offline Vosk model
+      function pickReachableVoskModelUrl() {
+        var idx = 0;
+        function tryNext() {
+          if (idx >= VOSK_MODEL_URLS.length) {
+            return Promise.reject(new Error('Offline model file not reachable'));
+          }
+          var candidate = new URL(VOSK_MODEL_URLS[idx++], location.href).href;
+          return fetch(candidate, { method: 'HEAD' }).then(function (resp) {
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            return candidate;
+          }).catch(function () {
+            return tryNext();
+          });
+        }
+        return tryNext();
+      }
+
+      function loadVoskOfflineEngine() {
+        if (voskModel) return Promise.resolve(voskModel);
+        if (voskModelPromise) return voskModelPromise;
+
+        el('transcript-pill').textContent = '🔒 Loading offline Vosk speech model (~40 MB)...';
+
+        voskModelPromise = new Promise(function (resolve, reject) {
+          if (window.Vosk) {
+            resolve();
+            return;
+          }
+          var s = document.createElement('script');
+          s.src = VOSK_SCRIPT_URL;
+          s.onload = resolve;
+          s.onerror = function () { reject(new Error('Vosk library unavailable offline')); };
+          document.head.appendChild(s);
+        }).then(function () {
+          return pickReachableVoskModelUrl();
+        }).then(function (modelUrl) {
+          return window.Vosk.createModel(modelUrl);
+        }).then(function (model) {
+          voskModel = model;
+          el('transcript-pill').textContent = '🔒 Local offline voice model ready!';
+          return model;
+        }).catch(function (err) {
+          voskModelPromise = null;
+          el('transcript-pill').textContent = 'Offline speech model unavailable — use the keypad below!';
+          throw err;
+        });
+
+        return voskModelPromise;
+      }
+
+      function startVoskListening() {
+        loadVoskOfflineEngine().then(function (model) {
+          if (state.sttMode !== 'local' || state.isTransitioning) return;
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            el('transcript-pill').textContent = 'Microphone requires HTTPS/localhost — use the keypad below!';
+            return;
+          }
+          var streamPromise = voskStream
+            ? Promise.resolve(voskStream)
+            : navigator.mediaDevices.getUserMedia({
+                audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true }
+              });
+
+          return streamPromise.then(function (stream) {
+            voskStream = stream;
+            if (!voskAudioCtx || voskAudioCtx.state === 'closed') {
+              var AC = window.AudioContext || window.webkitAudioContext;
+              voskAudioCtx = new AC();
+            }
+            if (voskAudioCtx.state === 'suspended') voskAudioCtx.resume();
+
+            if (!voskSource) {
+              voskSource = voskAudioCtx.createMediaStreamSource(stream);
+              voskProcessor = voskAudioCtx.createScriptProcessor(4096, 1, 1);
+              voskProcessor.onaudioprocess = function (ev) {
+                if (voskRecognizer && state.isListening) {
+                  try { voskRecognizer.acceptWaveform(ev.inputBuffer); } catch (e) {}
+                }
+              };
+              voskSource.connect(voskProcessor);
+              voskProcessor.connect(voskAudioCtx.destination);
+            }
+
+            voskRecognizer = new model.KaldiRecognizer(voskAudioCtx.sampleRate);
+            voskRecognizer.on('result', function (msg) {
+              var txt = msg && msg.result && msg.result.text ? msg.result.text.trim() : '';
+              if (!txt || !state.isListening) return;
+              el('transcript-pill').textContent = 'I heard: "' + txt + '"';
+              stopAllListening();
+              processSpokenTranscript(txt);
+            });
+            voskRecognizer.on('partialresult', function (msg) {
+              var part = msg && msg.result && msg.result.partial ? msg.result.partial.trim() : '';
+              if (part && state.isListening) {
+                el('transcript-pill').textContent = 'Hearing: "' + part + '"...';
+              }
+            });
+
+            updateVoiceStatusUI(true);
+            el('transcript-pill').textContent = '🔒 Listening locally... Say the time!';
+          });
+        }).catch(function () {
+          updateVoiceStatusUI(false);
+        });
+      }
+
+      function startWebSpeechListening() {
+        if (!SpeechRecAPI) {
+          el('transcript-pill').textContent = 'Web Speech recognition not supported — use the keypad below!';
+          return;
+        }
+        try {
+          var rec = new SpeechRecAPI();
+          browserRec = rec;
+          rec.lang = 'en-US';
+          rec.continuous = false;
+          rec.interimResults = true;
+          rec.maxAlternatives = 3;
+          if (browserLocalSupported) {
+            try { rec.processLocally = true; } catch (e) {}
+          }
+
+          var latestTranscript = '';
+
+          rec.onstart = function () {
+            updateVoiceStatusUI(true);
+            el('transcript-pill').textContent = '🌐 Listening... Say the time!';
+          };
+
+          rec.onresult = function (event) {
+            var interim = '';
+            for (var i = event.resultIndex; i < event.results.length; i++) {
+              var res = event.results[i];
+              if (res.isFinal) {
+                latestTranscript = res[0].transcript.trim();
+                el('transcript-pill').textContent = 'I heard: "' + latestTranscript + '"';
+                stopAllListening();
+                processSpokenTranscript(latestTranscript);
+                return;
+              } else {
+                interim += res[0].transcript;
+              }
+            }
+            if (interim) {
+              latestTranscript = interim.trim();
+              el('transcript-pill').textContent = 'I heard: "' + latestTranscript + '"...';
+            }
+          };
+
+          rec.onerror = function (ev) {
+            stopAllListening();
+            if (ev && (ev.error === 'not-allowed' || ev.error === 'service-not-allowed')) {
+              el('transcript-pill').textContent = 'Microphone blocked — tap "Tap to Speak Time" or use the keypad!';
+            } else {
+              el('transcript-pill').textContent = 'Tap "Tap to Speak Time" to try again or use the keypad!';
+            }
+          };
+
+          rec.onend = function () {
+            var wasListening = state.isListening;
+            browserRec = null;
+            updateVoiceStatusUI(false);
+            if (wasListening && latestTranscript && !state.isTransitioning) {
+              processSpokenTranscript(latestTranscript);
+            }
+          };
+
+          rec.start();
+        } catch (err) {
+          updateVoiceStatusUI(false);
+          el('transcript-pill').textContent = 'Tap "Tap to Speak Time" or use the keypad below!';
+        }
+      }
+
+      function startListeningWithBeep(isUserTap) {
+        if (state.sttMode === 'off' || state.isTransitioning || state.isPaused || state.isStopped) return;
+        cancelAllSpeech();
+        stopAllListening();
+        playListeningBeep();
+
+        var delayMs = isUserTap ? 160 : 260;
+        setTimeout(function () {
+          if (state.sttMode === 'off' || state.isTransitioning || state.isPaused || state.isStopped) return;
+          if (state.sttMode === 'local') {
+            startVoskListening();
+          } else {
+            startWebSpeechListening();
+          }
+        }, delayMs);
+      }
+
+      function processSpokenTranscript(transcript) {
+        if (state.isTransitioning || state.isPaused || state.isStopped) return;
+        var parsed = parseSpokenTime(transcript);
+        if (!parsed) {
+          setMascotMood('encouraging');
+          el('mascot-message').className = 'mascot-text';
+          el('mascot-message').textContent = 'I heard "' + transcript + '" — try saying the hour and minutes like "three thirty"!';
+          speakPromptOrPraise('I heard ' + transcript + '. Try saying it like, three thirty!', { listenAfter: true });
+          return;
+        }
+
+        state.hourInput = String(parsed.hour);
+        state.minuteInput = parsed.minute < 10 ? '0' + parsed.minute : String(parsed.minute);
+        renderDigitalDisplay();
+        checkSubmittedTime(parsed.hour, parsed.minute);
+      }
+
+      // =========================================================================
+      // 7. DIGITAL CLOCK KEYPAD & KEYBOARD INPUT (Normalized Evaluation)
+      // =========================================================================
+      function renderDigitalDisplay() {
+        var hBtn = el('hour-slot-btn');
+        var mBtn = el('min-slot-btn');
+
+        hBtn.textContent = state.hourInput !== '' ? state.hourInput : '--';
+        mBtn.textContent = state.minuteInput !== '' ? state.minuteInput : '--';
+
+        hBtn.classList.toggle('active', state.activeField === 'hour');
+        mBtn.classList.toggle('active', state.activeField === 'minute');
+      }
+
+      function resetDigitalInputs() {
+        state.activeField = 'hour';
+        state.hourInput = '';
+        state.minuteInput = '';
+        renderDigitalDisplay();
+      }
+
+      function handleDigitTap(digitChar) {
+        if (state.isTransitioning || state.isPaused || state.isStopped) return;
+
+        if (state.activeField === 'hour') {
+          if (state.hourInput.length === 0) {
+            state.hourInput = digitChar;
+            // Auto-advance to minutes if first digit is 2..9 (valid 12h hours are 1..12)
+            if (parseInt(digitChar, 10) >= 2) {
+              state.activeField = 'minute';
+            }
+          } else if (state.hourInput.length === 1) {
+            var combined = parseInt(state.hourInput + digitChar, 10);
+            if (combined === 0) {
+              // "00" wraps to 12 in 12-hour analog clock reading
+              state.hourInput = '12';
+              state.activeField = 'minute';
+            } else if (combined >= 1 && combined <= 12) {
+              state.hourInput = String(combined);
+              state.activeField = 'minute';
+            } else {
+              // e.g. user tapped '1' then '5' -> treat '5' as new single-digit hour and advance
+              state.hourInput = digitChar;
+              if (parseInt(digitChar, 10) >= 2) {
+                state.activeField = 'minute';
+              }
+            }
+          } else {
+            state.hourInput = digitChar;
+            if (parseInt(digitChar, 10) >= 2) {
+              state.activeField = 'minute';
+            }
+          }
+        } else {
+          if (state.minuteInput.length === 0) {
+            if (parseInt(digitChar, 10) <= 5) {
+              state.minuteInput = digitChar;
+            } else {
+              state.minuteInput = '0' + digitChar;
+            }
+          } else if (state.minuteInput.length === 1) {
+            state.minuteInput += digitChar;
+          } else {
+            state.minuteInput = parseInt(digitChar, 10) <= 5 ? digitChar : '0' + digitChar;
+          }
+        }
+
+        renderDigitalDisplay();
+      }
+
+      function submitKeypadAnswer() {
+        if (state.isTransitioning || state.isPaused || state.isStopped) return;
+
+        if (state.hourInput === '') {
+          el('mascot-message').className = 'mascot-text';
+          el('mascot-message').textContent = 'Tap an hour (1–12) and minutes (00–59) first!';
+          return;
+        }
+
+        var rawH = parseInt(state.hourInput, 10);
+        var rawM = state.minuteInput === '' ? 0 : parseInt(state.minuteInput, 10);
+
+        if (isNaN(rawH) || isNaN(rawM) || rawM < 0 || rawM > 59) {
+          el('mascot-message').className = 'mascot-text';
+          el('mascot-message').textContent = 'Please enter a valid hour (1–12) and minutes (00–59)!';
+          return;
+        }
+
+        // Normalize 12-hour wrapping (0 -> 12, 13..23 -> 1..11)
+        var normH = ((rawH % 12) + 12) % 12;
+        if (normH === 0) normH = 12;
+
+        state.hourInput = String(normH);
+        state.minuteInput = rawM < 10 ? '0' + rawM : String(rawM);
+        renderDigitalDisplay();
+
+        checkSubmittedTime(normH, rawM);
+      }
+
+      // =========================================================================
+      // 8. QUEST LOOP, CELEBRATIONS & SUMMARY MODAL
+      // =========================================================================
+      var LEVEL_NAMES = {
+        1: 'Level 1: Explorer',
+        2: 'Level 2: Adventurer',
+        3: 'Level 3: Navigator',
+        4: 'Level 4: Time Master'
+      };
+
+      function launchConfettiBurst() {
+        var canvas = el('confetti-canvas');
+        var ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        var colors = ['#fbbf24', '#22c55e', '#3b82f6', '#f43f5e', '#a855f7'];
+        var particles = [];
+        for (var i = 0; i < 70; i++) {
+          particles.push({
+            x: canvas.width * (0.2 + Math.random() * 0.6),
+            y: canvas.height * 0.35,
+            vx: (Math.random() - 0.5) * 12,
+            vy: -Math.random() * 11 - 3,
+            size: Math.random() * 7 + 5,
+            color: colors[i % colors.length],
+            rot: Math.random() * 360,
+            vr: (Math.random() - 0.5) * 14
+          });
+        }
+
+        var frames = 0;
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (var j = 0; j < particles.length; j++) {
+            var p = particles[j];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.34;
+            p.rot += p.vr;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rot * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            ctx.restore();
+          }
+          frames++;
+          if (frames < 80) {
+            requestAnimationFrame(tick);
+          } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function syncThemeLocks() {
+        var sel = el('theme-select');
+        var opts = sel.options;
+        for (var i = 0; i < opts.length; i++) {
+          var key = opts[i].value;
+          var req = THEME_UNLOCK_STARS[key] || 0;
+          opts[i].disabled = state.stars < req;
+        }
+        if (state.stars < (THEME_UNLOCK_STARS[state.theme] || 0)) {
+          state.theme = 'classic';
+        }
+      }
+
+      function updateHUD() {
+        el('hud-stars').textContent = String(state.stars);
+        el('hud-streak').textContent = String(state.streak);
+        el('level-badge-label').textContent = LEVEL_NAMES[state.level] || 'Level 1';
+        el('quest-progress-label').textContent = 'Question ' + state.questCurrent + ' of ' + state.questTotal;
+        var pct = Math.round(((state.questCurrent - 1) / state.questTotal) * 100);
+        el('quest-progress-bar').style.width = pct + '%';
+        syncThemeLocks();
+      }
+
+      function applyTheme(themeName) {
+        var req = THEME_UNLOCK_STARS[themeName] || 0;
+        if (state.stars < req) {
+          themeName = 'classic';
+        }
+        state.theme = themeName;
+        if (themeName === 'classic') {
+          document.documentElement.removeAttribute('data-theme');
+        } else {
+          document.documentElement.setAttribute('data-theme', themeName);
+        }
+        el('theme-select').value = themeName;
+        saveState();
+      }
+
+      function generateNewClockQuestion(shouldSpeakPrompt) {
+        state.isTransitioning = false;
+        state.isPaused = false;
+        state.isStopped = false;
+        state.resumeAction = null;
+        state.hadMistakeThisRound = false;
+        resetDigitalInputs();
+        updateQuestControlsUI();
         updateHUD();
 
-        const formatted = formatTimeDisplay(state.targetHour, state.targetMinute);
-        const spokenTime = formatTimeForSpeech(state.targetHour, state.targetMinute);
+        var newH = Math.floor(Math.random() * 12) + 1;
+        var newM = 0;
 
-        const praiseVisualList = [
-          `Woohoo! It's ${formatted}! You earned ${earnedStars} stars!`,
-          `Awesome job! ${formatted} is spot on!`,
-          `Superstar! Yes, the time is ${formatted}!`,
-          `Hoot-hooray! ${formatted} is right!`
-        ];
-        const praiseSpokenList = [
-          `Woohoo! It's ${spokenTime}! You earned ${earnedStars} stars!`,
-          `Awesome job! ${spokenTime} is spot on!`,
-          `Superstar! Yes, the time is ${spokenTime}!`,
-          `Hoot hooray! ${spokenTime} is right!`
-        ];
+        if (state.level === 1) {
+          newM = Math.random() < 0.5 ? 0 : 30;
+        } else if (state.level === 2) {
+          var qtrs = [0, 15, 30, 45];
+          newM = qtrs[Math.floor(Math.random() * qtrs.length)];
+        } else if (state.level === 3) {
+          newM = Math.floor(Math.random() * 12) * 5;
+        } else {
+          newM = Math.floor(Math.random() * 60);
+        }
 
-        const pickIdx = Math.floor(Math.random() * praiseVisualList.length);
-        mascotMessageEl.textContent = praiseVisualList[pickIdx];
+        if (newH === state.targetHour && newM === state.targetMinute) {
+          newH = (newH % 12) + 1;
+        }
 
-        launchConfetti(state.streak % 5 === 0 ? 110 : 45);
+        state.targetHour = newH;
+        state.targetMinute = newM;
 
-        const advanceAfterCelebration = () => {
+        var minuteDeg = newM * 6;
+        var hourDeg = ((newH % 12) * 30) + (newM * 0.5);
+
+        el('minute-hand').style.transform = 'rotate(' + minuteDeg + 'deg)';
+        el('hour-hand').style.transform = 'rotate(' + hourDeg + 'deg)';
+
+        updateHourZoneSlice(newH);
+        syncScaffoldsUI();
+
+        el('mascot-message').className = 'mascot-text';
+        if (state.sttMode !== 'off') {
+          el('mascot-message').textContent = 'What time is it? Listen for the beep and speak, or use the keypad!';
+          el('transcript-pill').textContent = 'Ready — say the time or type on the keypad!';
+        } else {
+          el('mascot-message').textContent = 'What time is it? Enter the hours and minutes on the keypad!';
+          el('transcript-pill').textContent = 'Speech Input OFF — use the keypad or keyboard!';
+        }
+
+        if (shouldSpeakPrompt) {
+          if (state.ttsMode !== 'off') {
+            speakPromptOrPraise('What time is it?', { listenAfter: state.sttMode !== 'off' });
+          } else if (state.sttMode !== 'off') {
+            startListeningWithBeep(false);
+          }
+        }
+      }
+
+      function checkSubmittedTime(subH, subM) {
+        if (state.isTransitioning || state.isPaused || state.isStopped) return;
+
+        var formattedTime = state.targetHour + ':' + (state.targetMinute < 10 ? '0' + state.targetMinute : state.targetMinute);
+
+        if (subH === state.targetHour && subM === state.targetMinute) {
+          // CORRECT ANSWER
+          state.isTransitioning = true;
+          stopAllListening();
+          updateQuestControlsUI();
+
+          var starsWon = (!state.hadMistakeThisRound && !state.xrayOn) ? 3 : 1;
+          state.streak += 1;
+          if (state.streak > state.bestQuestStreak) {
+            state.bestQuestStreak = state.streak;
+          }
+          if (state.streak % 5 === 0) {
+            starsWon += 2;
+            launchConfettiBurst();
+          }
+          if (!state.hadMistakeThisRound) {
+            state.questFirstTryCorrect += 1;
+          }
+
+          state.stars += starsWon;
+          state.questStarsEarned += starsWon;
+          saveState();
+          updateHUD();
+          playSuccessChime();
+          setMascotMood('happy');
+
+          var wrap = el('clock-wrap');
+          wrap.classList.remove('pop');
+          void wrap.offsetWidth;
+          wrap.classList.add('pop');
+
+          var spokenPhrase = state.targetMinute === 0
+            ? state.targetHour + " o'clock"
+            : state.targetMinute < 10
+              ? state.targetHour + ' oh ' + state.targetMinute
+              : state.targetHour + ' ' + state.targetMinute;
+
+          var praiseDisplay = 'Hoot-hooray! Yes, it is ' + formattedTime + '! (+' + starsWon + ' ⭐)';
+          var praiseSpoken = 'Hoot hooray! Yes, it is ' + spokenPhrase + '! Great job!';
+
+          el('mascot-message').className = 'mascot-text ok';
+          el('mascot-message').textContent = praiseDisplay;
+
+          function goNextOrFinish() {
+            if (state.isPaused || state.isStopped) return;
+            if (state.questCurrent >= state.questTotal) {
+              el('quest-progress-bar').style.width = '100%';
+              showQuestCompleteModal();
+            } else {
+              state.questCurrent += 1;
+              generateNewClockQuestion(true);
+            }
+          }
+
+          if (state.ttsMode !== 'off') {
+            // Wait for the full praise utterance to finish + 650ms before advancing
+            speakPromptOrPraise(praiseSpoken, {
+              listenAfter: false,
+              onComplete: function () {
+                nextQuestionTimer = setTimeout(goNextOrFinish, 650);
+              }
+            });
+          } else {
+            nextQuestionTimer = setTimeout(goNextOrFinish, 1200);
+          }
+
+        } else {
+          // INCORRECT ANSWER
+          state.hadMistakeThisRound = true;
+          state.streak = 0;
+          updateHUD();
+          playGentleBoop();
+          setMascotMood('encouraging');
+
+          var cWrap = el('clock-wrap');
+          cWrap.classList.remove('wiggle');
+          void cWrap.offsetWidth;
+          cWrap.classList.add('wiggle');
+
+          var hintMsg = subH !== state.targetHour
+            ? 'Not quite! Look closely at the short red hour hand—it is in the ' + state.targetHour + ' zone!'
+            : 'You got the hour ' + state.targetHour + ' right! Now count the minutes on the long blue hand.';
+
+          el('mascot-message').className = 'mascot-text bad';
+          el('mascot-message').textContent = hintMsg;
+
+          if (state.ttsMode !== 'off') {
+            speakPromptOrPraise(hintMsg, { listenAfter: state.sttMode !== 'off' });
+          }
+
+          resetInputsTimer = setTimeout(resetDigitalInputs, 550);
+        }
+      }
+
+      function updateQuestControlsUI() {
+        var pauseBtn = el('pause-quest-btn');
+        var pauseLabel = el('pause-quest-label');
+        var skipBtn = el('skip-quest-btn');
+        var stopBtn = el('stop-quest-btn');
+        var checkBtn = el('key-check-btn');
+        var clearBtn = el('key-clear-btn');
+
+        if (!pauseBtn) return;
+
+        if (state.isStopped) {
+          pauseBtn.disabled = true;
+          pauseBtn.firstElementChild.textContent = '⏸️';
+          pauseLabel.textContent = 'Pause';
+          skipBtn.disabled = true;
+          stopBtn.disabled = true;
+          checkBtn.disabled = true;
+          clearBtn.disabled = true;
+        } else if (state.isPaused) {
+          pauseBtn.disabled = false;
+          pauseBtn.firstElementChild.textContent = '▶️';
+          pauseLabel.textContent = 'Resume';
+          skipBtn.disabled = true;
+          stopBtn.disabled = false;
+          checkBtn.disabled = true;
+          clearBtn.disabled = true;
+        } else {
+          pauseBtn.disabled = false;
+          pauseBtn.firstElementChild.textContent = '⏸️';
+          pauseLabel.textContent = 'Pause';
+          skipBtn.disabled = state.isTransitioning;
+          stopBtn.disabled = false;
+          checkBtn.disabled = state.isTransitioning;
+          clearBtn.disabled = state.isTransitioning;
+        }
+        updateVoiceStatusUI(state.isListening);
+      }
+
+      function pauseQuest() {
+        if (state.isPaused || state.isStopped) return;
+        state.resumeAction = state.isTransitioning
+          ? (state.questCurrent >= state.questTotal ? 'finish' : 'next')
+          : 'repeat';
+        state.isPaused = true;
+        cancelAllSpeech();
+        stopAllListening();
+        releaseWakeLock();
+        setMascotMood('');
+        el('mascot-message').className = 'mascot-text paused';
+        el('mascot-message').textContent = '⏸️ Quest paused. Tap Resume whenever you are ready!';
+        el('transcript-pill').textContent = 'Quest paused — microphone and timers are on hold.';
+        updateQuestControlsUI();
+      }
+
+      function resumeQuest() {
+        if (!state.isPaused || state.isStopped) return;
+        var act = state.resumeAction || 'repeat';
+        state.isPaused = false;
+        state.resumeAction = null;
+        requestWakeLock();
+        updateQuestControlsUI();
+
+        if (act === 'finish') {
+          el('quest-progress-bar').style.width = '100%';
+          showQuestCompleteModal();
+        } else if (act === 'next') {
+          state.questCurrent += 1;
+          generateNewClockQuestion(true);
+        } else {
+          state.isTransitioning = false;
+          el('mascot-message').className = 'mascot-text';
+          el('mascot-message').textContent = 'Welcome back! What time is it?';
+          if (state.ttsMode !== 'off') {
+            speakPromptOrPraise('What time is it?', { listenAfter: state.sttMode !== 'off' });
+          } else if (state.sttMode !== 'off') {
+            startListeningWithBeep(false);
+          }
+        }
+      }
+
+      function skipCurrentClock() {
+        if (state.isPaused || state.isStopped || state.isTransitioning) return;
+        state.isTransitioning = true;
+        state.hadMistakeThisRound = true;
+        state.streak = 0;
+        cancelAllSpeech();
+        stopAllListening();
+        updateHUD();
+        updateQuestControlsUI();
+
+        var formattedTime = state.targetHour + ':' + (state.targetMinute < 10 ? '0' + state.targetMinute : state.targetMinute);
+        var spokenPhrase = state.targetMinute === 0
+          ? state.targetHour + " o'clock"
+          : state.targetMinute < 10
+            ? state.targetHour + ' oh ' + state.targetMinute
+            : state.targetHour + ' ' + state.targetMinute;
+
+        state.hourInput = String(state.targetHour);
+        state.minuteInput = state.targetMinute < 10 ? '0' + state.targetMinute : String(state.targetMinute);
+        renderDigitalDisplay();
+
+        setMascotMood('encouraging');
+        el('mascot-message').className = 'mascot-text bad';
+        el('mascot-message').textContent = '⏭️ Skipped! That clock showed ' + formattedTime + '.';
+        el('transcript-pill').textContent = 'Answer was ' + formattedTime + ' — moving on...';
+
+        function advanceAfterSkip() {
+          if (state.isPaused || state.isStopped) return;
           if (state.questCurrent >= state.questTotal) {
-            showQuestCompleteSummary();
+            el('quest-progress-bar').style.width = '100%';
+            showQuestCompleteModal();
           } else {
             state.questCurrent += 1;
-            generateNewRound(true);
+            generateNewClockQuestion(true);
           }
-        };
+        }
 
-        if (state.voiceEnabled) {
-          // Wait for the FULL praise SpeechSynthesisUtterance onend + comfortable 750ms pause before advancing
-          speakAnnouncement(praiseSpokenList[pickIdx], {
+        if (state.ttsMode !== 'off') {
+          speakPromptOrPraise('Skipped. The time was ' + spokenPhrase + '.', {
             listenAfter: false,
-            onComplete: () => {
-              setTimeout(advanceAfterCelebration, 750);
+            onComplete: function () {
+              nextQuestionTimer = setTimeout(advanceAfterSkip, 550);
             }
           });
         } else {
-          // Clean ~1.4s visual celebration delay when Voice Mode is OFF
-          setTimeout(advanceAfterCelebration, 1400);
-        }
-
-      } else {
-        // INCORRECT ANSWER
-        state.currentQuestionHadMistake = true;
-        state.streak = 0;
-        updateHUD();
-        playGentleBoop();
-
-        clockContainer.classList.remove('wiggle');
-        void clockContainer.offsetWidth;
-        clockContainer.classList.add('wiggle');
-
-        let clue = '';
-        if (submittedHour !== state.targetHour) {
-          clue = `Not quite! Look at the short hour hand—it is in the ${state.targetHour} zone!`;
-        } else {
-          clue = `You got the hour ${state.targetHour} right! Now count the minutes on the long hand.`;
-        }
-
-        mascotMessageEl.textContent = clue;
-        if (state.voiceEnabled) {
-          speakAnnouncement(clue, { listenAfter: true });
-        }
-
-        setTimeout(() => clearKeypad(), 600);
-      }
-    }
-
-    // --- 8. KEYPAD LOGIC ---
-    function updateKeypadDisplay() {
-      boxHour.textContent = state.hourDigits === '' ? '--' : state.hourDigits;
-      boxMinute.textContent = state.minuteDigits === '' ? '--' : state.minuteDigits;
-
-      if (state.activeField === 'hour') {
-        boxHour.classList.add('border-red-500', 'bg-red-50', 'scale-105');
-        boxHour.classList.remove('border-slate-300', 'bg-slate-100');
-        boxMinute.classList.remove('border-blue-500', 'bg-blue-50', 'scale-105');
-        boxMinute.classList.add('border-slate-300', 'bg-slate-100');
-      } else {
-        boxMinute.classList.add('border-blue-500', 'bg-blue-50', 'scale-105');
-        boxMinute.classList.remove('border-slate-300', 'bg-slate-100');
-        boxHour.classList.remove('border-red-500', 'bg-red-50', 'scale-105');
-        boxHour.classList.add('border-slate-300', 'bg-slate-100');
-      }
-    }
-
-    function clearKeypad() {
-      state.hourDigits = '';
-      state.minuteDigits = '';
-      state.activeField = 'hour';
-      updateKeypadDisplay();
-    }
-
-    function handleDigitInput(digit) {
-      if (state.isRoundTransitioning) return;
-      stopListeningSafely();
-
-      if (state.activeField === 'hour') {
-        if (state.hourDigits.length === 0) {
-          if (digit === '0') return;
-          state.hourDigits = digit;
-          if (parseInt(digit, 10) >= 2) {
-            state.activeField = 'minute';
-          }
-        } else if (state.hourDigits.length === 1) {
-          const combined = parseInt(state.hourDigits + digit, 10);
-          if (combined >= 10 && combined <= 12) {
-            state.hourDigits = String(combined);
-            state.activeField = 'minute';
-          } else {
-            state.activeField = 'minute';
-            state.minuteDigits = digit;
-          }
-        }
-      } else {
-        if (state.minuteDigits.length < 2) {
-          if (state.minuteDigits.length === 0 && parseInt(digit, 10) > 5) {
-            state.minuteDigits = '0' + digit;
-          } else {
-            state.minuteDigits += digit;
-          }
-        } else {
-          state.minuteDigits = parseInt(digit, 10) > 5 ? '0' + digit : digit;
+          nextQuestionTimer = setTimeout(advanceAfterSkip, 1100);
         }
       }
 
-      updateKeypadDisplay();
-    }
-
-    function submitKeypadAnswer() {
-      if (state.hourDigits === '') {
-        mascotMessageEl.textContent = 'Tap the hour number first, or tap Speak Time!';
-        return;
-      }
-      const h = parseInt(state.hourDigits, 10);
-      const m = state.minuteDigits === '' ? 0 : parseInt(state.minuteDigits, 10);
-      if (h < 1 || h > 12 || m < 0 || m > 59) {
-        mascotMessageEl.textContent = 'Please enter a valid clock time (1:00 to 12:59)!';
-        clearKeypad();
-        return;
-      }
-      verifyTimeAnswer(h, m);
-    }
-
-    // --- 9. VOICE MODE, HUD, THEMES & EVENT LISTENERS ---
-    function syncVoiceModeUI() {
-      if (state.voiceEnabled) {
-        voiceModeToggleBtn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border-2 font-display font-bold text-xs sm:text-sm transition-colors cursor-pointer bg-sky-100 border-sky-400 text-sky-900';
-        voiceModeIcon.textContent = '🎙️';
-        voiceModeText.textContent = 'Voice: ON';
-
-        welcomeVoiceToggle.className = 'px-3.5 py-1.5 rounded-xl font-display font-bold text-sm bg-sky-500 text-white shadow-sm cursor-pointer';
-        welcomeVoiceToggle.textContent = '🎙️ Voice: ON';
-
-        voiceCard.classList.remove('hidden');
-        replayPromptBtn.classList.remove('hidden');
-        updateVoiceUI(false);
-      } else {
-        stopListeningSafely();
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-
-        voiceModeToggleBtn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border-2 font-display font-bold text-xs sm:text-sm transition-colors cursor-pointer bg-slate-100 border-slate-300 text-slate-600';
-        voiceModeIcon.textContent = '🔇';
-        voiceModeText.textContent = 'Voice: OFF';
-
-        welcomeVoiceToggle.className = 'px-3.5 py-1.5 rounded-xl font-display font-bold text-sm bg-slate-300 text-slate-700 shadow-sm cursor-pointer';
-        welcomeVoiceToggle.textContent = '🔇 Voice: OFF';
-
-        voiceCard.classList.add('hidden');
-        replayPromptBtn.classList.add('hidden');
-      }
-    }
-
-    function toggleVoiceMode() {
-      state.voiceEnabled = !state.voiceEnabled;
-      saveProgress();
-      syncVoiceModeUI();
-
-      if (state.voiceEnabled && welcomeModal.classList.contains('hidden')) {
-        speakAnnouncement("Voice mode is on! What time is it?", { listenAfter: true });
-      } else if (!state.voiceEnabled) {
+      function stopQuestEarly() {
+        if (state.isStopped) return;
+        state.isStopped = true;
+        state.isPaused = false;
+        state.isTransitioning = false;
+        state.resumeAction = null;
         cancelAllSpeech();
-        mascotMessageEl.textContent = "Voice mode is off. Type your answers using the keypad or keyboard!";
+        closeVoskHardware();
+        releaseWakeLock();
+        setMascotMood('');
+
+        var completedCount = Math.max(0, state.questCurrent - 1);
+        el('quest-progress-label').textContent = 'Quest stopped (' + completedCount + ' of ' + state.questTotal + ' done)';
+        el('quest-progress-bar').style.width = '0%';
+        el('mascot-message').className = 'mascot-text';
+        el('mascot-message').textContent = '⏹️ Quest stopped! You earned +' + state.questStarsEarned + ' ⭐ this run. Tap New Quest to play again!';
+        el('transcript-pill').textContent = 'Quest ended — tap New Quest whenever you are ready!';
+        updateQuestControlsUI();
       }
-    }
 
-    function updateHUD() {
-      starCountEl.textContent = state.stars;
-      streakCountEl.textContent = state.streak;
-      levelSelect.value = String(state.level);
-      welcomeLevelSelect.value = String(state.level);
-        const req = parseInt(opt.getAttribute('data-req') || '0', 10);
-        if (state.stars >= req) {
-          opt.disabled = false;
-          opt.textContent = opt.textContent.replace('🔒 ', '');
-        } else {
-          opt.disabled = true;
-        }
-      });
-      themeSelect.value = state.theme;
-    }
-
-    function applyTheme(themeName) {
-      document.body.classList.remove('theme-space', 'theme-dino', 'theme-ocean');
-      const watermarks = {
-        classic: '☀️',
-        space: '🚀',
-        dino: '🦖',
-        ocean: '🐳'
-      };
-      if (themeName !== 'classic') {
-        document.body.classList.add(`theme-${themeName}`);
-      }
-      themeWatermarkEl.textContent = watermarks[themeName] || '☀️';
-      state.theme = themeName;
-      saveProgress();
-    }
-
-    // Welcome Modal Interactions
-    welcomeLevelSelect.addEventListener('change', (e) => {
-      state.level = parseInt(e.target.value, 10);
-      levelSelect.value = String(state.level);
-      saveProgress();
-      updateClockScaffolds();
-    });
-
-    document.querySelectorAll('.welcome-q-preset').forEach(btn => {
-      btn.addEventListener('click', () => {
-        syncQuestLengthInputs(btn.getAttribute('data-qpreset'));
-      });
-    });
-
-    welcomeQuestInput.addEventListener('change', (e) => {
-      syncQuestLengthInputs(e.target.value);
-    });
-
-    welcomeVoiceToggle.addEventListener('click', toggleVoiceMode);
-
-    startGameBtn.addEventListener('click', () => {
-      ensureAudioContext();
-      state.level = parseInt(welcomeLevelSelect.value, 10);
-      levelSelect.value = String(state.level);
-      syncQuestLengthInputs(welcomeQuestInput.value);
-      saveProgress();
-      welcomeModal.classList.add('hidden');
-      resetQuest(true);
-    });
-
-    // Header "New Quest" button opens the Start Quest setup modal with last inputs retained
-    openNewQuestBtn.addEventListener('click', () => {
-      openStartQuestDialog();
-    });
-
-    // Header Quest Length Presets & Input
-    document.querySelectorAll('.quest-preset-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        setQuestTotal(btn.getAttribute('data-preset'));
-      });
-    });
-
-    questLengthInput.addEventListener('change', (e) => {
-      setQuestTotal(e.target.value);
-    });
-
-    // Quest Complete Modal "Start New Quest" re-opens Start Quest setup dialog with last inputs retained
-    startNewQuestBtn.addEventListener('click', () => {
-      openStartQuestDialog();
-    });
-
-    // Voice Mode Toggle in Header
-    voiceModeToggleBtn.addEventListener('click', toggleVoiceMode);
-
-    // Level Selector
-    levelSelect.addEventListener('change', (e) => {
-      state.level = parseInt(e.target.value, 10);
-      welcomeLevelSelect.value = String(state.level);
-      saveProgress();
-      generateNewRound(true);
-    });
-
-    // Theme Selector
-    themeSelect.addEventListener('change', (e) => {
-      applyTheme(e.target.value);
-    });
-
-    // Sound Effects Toggle
-    soundToggleBtn.addEventListener('click', () => {
-      state.soundEnabled = !state.soundEnabled;
-      soundToggleBtn.textContent = state.soundEnabled ? '🔊' : '🔇';
-      if (!state.soundEnabled) {
+      function showQuestCompleteModal() {
         cancelAllSpeech();
+        stopAllListening();
+        releaseWakeLock();
+        launchConfettiBurst();
+
+        var acc = Math.round((state.questFirstTryCorrect / state.questTotal) * 100);
+        el('sum-score').textContent = state.questFirstTryCorrect + ' / ' + state.questTotal;
+        el('sum-accuracy').textContent = acc + '% 1st-Try';
+        el('sum-stars').textContent = '+' + state.questStarsEarned + ' ⭐';
+        el('sum-streak').textContent = state.bestQuestStreak + ' 🔥';
+        el('summary-tagline').textContent = acc === 100
+          ? '🏆 Perfect score! Professor Hoot is amazed!'
+          : '🦉 Hoot-hooray! You completed all ' + state.questTotal + ' clocks!';
+
+        el('summary-modal').hidden = false;
       }
-    });
 
-    // X-Ray Hints Persistent Toggle Button (ON / OFF)
-    hintBtn.addEventListener('click', () => {
-      state.xrayEnabled = !state.xrayEnabled;
-      saveProgress();
-      syncXrayButtonUI();
-      updateClockScaffolds();
+      function syncSetupModalFromState() {
+        var lvlBtns = document.querySelectorAll('#level-grid .level-btn');
+        for (var i = 0; i < lvlBtns.length; i++) {
+          var b = lvlBtns[i];
+          b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-level'), 10) === state.level ? 'true' : 'false');
+        }
 
-      const hintText = state.xrayEnabled
-        ? `X-Ray hints are ON! Minute badges 00 through 55 and the hour zone are visible.`
-        : `X-Ray hints are OFF.`;
-      mascotMessageEl.textContent = hintText;
-    });
+        var lenPills = document.querySelectorAll('#length-pills .len-pill');
+        for (var j = 0; j < lenPills.length; j++) {
+          var p = lenPills[j];
+          p.setAttribute('aria-pressed', parseInt(p.getAttribute('data-len'), 10) === state.questTotal ? 'true' : 'false');
+        }
 
-    // Replay Question + Beep + Listen
-    replayPromptBtn.addEventListener('click', () => {
-      if (!state.voiceEnabled) return;
-      const promptText = "What time is it?";
-      mascotMessageEl.textContent = "What time is it? Listen for the beep!";
-      speakAnnouncement(promptText, { listenAfter: true });
-    });
-    });
-
-    welcomeQuestInput.addEventListener('change', (e) => {
-      setQuestTotal(e.target.value);
-    });
-
-    welcomeVoiceToggle.addEventListener('click', toggleVoiceMode);
-
-    startGameBtn.addEventListener('click', () => {
-      ensureAudioContext();
-      setQuestTotal(welcomeQuestInput.value);
-      welcomeModal.classList.add('hidden');
-      resetQuest(true);
-    });
-
-    // Header Quest Length Presets & Input
-    document.querySelectorAll('.quest-preset-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        setQuestTotal(btn.getAttribute('data-preset'));
-      });
-    });
-
-    questLengthInput.addEventListener('change', (e) => {
-      setQuestTotal(e.target.value);
-    });
-
-    // Quest Complete Modal Restart
-    startNewQuestBtn.addEventListener('click', () => {
-      resetQuest(true);
-    });
-
-    // Voice Mode Toggle in Header
-    voiceModeToggleBtn.addEventListener('click', toggleVoiceMode);
-
-    // Level Selector
-    levelSelect.addEventListener('change', (e) => {
-      state.level = parseInt(e.target.value, 10);
-      saveProgress();
-      generateNewRound(true);
-    });
-
-    // Theme Selector
-    themeSelect.addEventListener('change', (e) => {
-      applyTheme(e.target.value);
-    });
-
-    // Sound Effects Toggle
-    soundToggleBtn.addEventListener('click', () => {
-      state.soundEnabled = !state.soundEnabled;
-      soundToggleBtn.textContent = state.soundEnabled ? '🔊' : '🔇';
-      if (!state.soundEnabled && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
+        el('quest-length-input').value = String(state.questTotal);
+        el('tts-mode-select').value = state.ttsMode;
+        el('stt-mode-select').value = state.sttMode;
       }
-    });
 
-    // X-Ray Hint Button
-    hintBtn.addEventListener('click', () => {
-      state.hintUsed = true;
-      updateClockScaffolds();
-      const hintText = `X-Ray on! The red hand is in the ${state.targetHour} slice, and the blue minute badges are visible!`;
-      mascotMessageEl.textContent = hintText;
-      if (state.voiceEnabled) {
-        speakAndMaybeListen(hintText, false);
+      function openSetupModal() {
+        cancelAllSpeech();
+        stopAllListening();
+        releaseWakeLock();
+        el('summary-modal').hidden = true;
+        syncSetupModalFromState();
+        el('setup-modal').hidden = false;
       }
-    });
 
-    // Replay Question + Beep + Listen
-    replayPromptBtn.addEventListener('click', () => {
-      if (!state.voiceEnabled) return;
-      const promptText = "What time is it?";
-      mascotMessageEl.textContent = "What time is it? Listen for the beep!";
-      speakAndMaybeListen(promptText, true);
-    });
+      function updateVoiceModeBadges() {
+        var liveTts = el('live-tts-select');
+        var liveStt = el('live-stt-select');
+        if (liveTts) liveTts.value = state.ttsMode;
+        if (liveStt) liveStt.value = state.sttMode;
 
-    // Manual Voice Mic Button (User gesture directly unlocks mic in all browsers)
-    voiceBtn.addEventListener('click', () => {
-      ensureAudioContext();
-      if (state.isListening) {
-        stopListeningSafely();
-      } else {
-        startListeningWithBeep(true);
+        updateVoiceStatusUI(false);
       }
-    });
 
-    // Keypad Buttons
-    document.querySelectorAll('.num-key').forEach(btn => {
-      btn.addEventListener('click', () => {
-        handleDigitInput(btn.getAttribute('data-digit'));
-      });
-    });
-
-    boxHour.addEventListener('click', () => {
-      state.activeField = 'hour';
-      updateKeypadDisplay();
-    });
-
-    boxMinute.addEventListener('click', () => {
-      state.activeField = 'minute';
-      updateKeypadDisplay();
-    });
-
-    clearInputBtn.addEventListener('click', clearKeypad);
-    checkAnswerBtn.addEventListener('click', submitKeypadAnswer);
-
-    // Physical Keyboard Support
-    window.addEventListener('keydown', (e) => {
-      if (!welcomeModal.classList.contains('hidden') || !questCompleteModal.classList.contains('hidden')) return;
-      if (document.activeElement === questLengthInput) return;
-
-      if (e.key >= '0' && e.key <= '9') {
-        handleDigitInput(e.key);
-      } else if (e.key === 'Backspace' || e.key === 'Delete') {
-        clearKeypad();
-      } else if (e.key === 'Enter') {
-        submitKeypadAnswer();
+      function applyTtsModeChange(newTtsMode) {
+        state.ttsMode = newTtsMode;
+        el('tts-mode-select').value = newTtsMode;
+        if (el('live-tts-select')) el('live-tts-select').value = newTtsMode;
+        saveState();
+        updateVoiceStatusUI(state.isListening);
+        if (newTtsMode === 'off') {
+          cancelAllSpeech();
+        } else if (el('setup-modal').hidden && el('summary-modal').hidden && !state.isTransitioning) {
+          speakPromptOrPraise('What time is it?', { listenAfter: state.sttMode !== 'off' });
+        }
       }
-    });
 
-    // --- 10. CELEBRATION CONFETTI ENGINE ---
-    const confettiCanvas = document.getElementById('confetti-canvas');
-    const cCtx = confettiCanvas.getContext('2d');
-    let confettiParticles = [];
-    let confettiAnimId = null;
+      function applySttModeChange(newSttMode) {
+        state.sttMode = newSttMode;
+        el('stt-mode-select').value = newSttMode;
+        if (el('live-stt-select')) el('live-stt-select').value = newSttMode;
+        saveState();
+        stopAllListening();
+        if (newSttMode !== 'local') {
+          closeVoskHardware();
+        }
+        updateVoiceStatusUI(false);
 
-    function resizeConfettiCanvas() {
-      confettiCanvas.width = window.innerWidth;
-      confettiCanvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resizeConfettiCanvas);
-    resizeConfettiCanvas();
+        if (el('setup-modal').hidden && el('summary-modal').hidden && !state.isTransitioning) {
+          if (newSttMode === 'off') {
+            el('transcript-pill').textContent = 'Speech Input OFF — use the keypad or keyboard!';
+          } else {
+            el('transcript-pill').textContent = newSttMode === 'local'
+              ? '🔒 Switched to On-Device Speech!'
+              : '🌐 Switched to Web Speech!';
+            startListeningWithBeep(true);
+          }
+        }
+      }
 
-    function launchConfetti(count = 50) {
-      const colors = ['#f59e0b', '#ef4444', '#3b82f6', '#10b981', '#8b5cf6', '#ec4899'];
-      for (let i = 0; i < count; i++) {
-        confettiParticles.push({
-          x: window.innerWidth / 2 + (Math.random() - 0.5) * 200,
-          y: window.innerHeight * 0.45,
-          vx: (Math.random() - 0.5) * 14,
-          vy: (Math.random() - 1.2) * 14,
-          size: Math.random() * 8 + 5,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          rotation: Math.random() * 360,
-          vRot: (Math.random() - 0.5) * 12,
-          life: 90 + Math.random() * 40
+      function toggleXrayHints() {
+        state.xrayOn = !state.xrayOn;
+        saveState();
+        syncScaffoldsUI();
+      }
+
+      // =========================================================================
+      // 9. EVENT WIRING & SYNCHRONOUS DOMCONTENTLOADED INITIALIZATION
+      // =========================================================================
+      function bindEvents() {
+        el('level-grid').addEventListener('click', function (e) {
+          var btn = e.target.closest('.level-btn[data-level]');
+          if (!btn) return;
+          state.level = parseInt(btn.getAttribute('data-level'), 10) || 1;
+          syncSetupModalFromState();
+        });
+
+        el('length-pills').addEventListener('click', function (e) {
+          var pill = e.target.closest('.len-pill[data-len]');
+          if (!pill) return;
+          state.questTotal = parseInt(pill.getAttribute('data-len'), 10) || 10;
+          syncSetupModalFromState();
+        });
+
+        el('quest-length-input').addEventListener('input', function () {
+          var val = parseInt(this.value, 10);
+          if (!isNaN(val)) {
+            state.questTotal = Math.min(30, Math.max(1, val));
+            var pills = document.querySelectorAll('#length-pills .len-pill');
+            for (var i = 0; i < pills.length; i++) {
+              pills[i].setAttribute('aria-pressed', parseInt(pills[i].getAttribute('data-len'), 10) === state.questTotal ? 'true' : 'false');
+            }
+          }
+        });
+
+        el('tts-mode-select').addEventListener('change', function () {
+          applyTtsModeChange(this.value);
+        });
+
+        el('stt-mode-select').addEventListener('change', function () {
+          applySttModeChange(this.value);
+        });
+
+        el('live-tts-select').addEventListener('change', function () {
+          applyTtsModeChange(this.value);
+        });
+
+        el('live-stt-select').addEventListener('change', function () {
+          applySttModeChange(this.value);
+        });
+
+        el('launch-quest-btn').addEventListener('click', function () {
+          var rawLen = parseInt(el('quest-length-input').value, 10);
+          state.questTotal = isNaN(rawLen) ? 10 : Math.min(30, Math.max(1, rawLen));
+          state.ttsMode = el('tts-mode-select').value;
+          state.sttMode = el('stt-mode-select').value;
+
+          state.questCurrent = 1;
+          state.questFirstTryCorrect = 0;
+          state.questStarsEarned = 0;
+          state.bestQuestStreak = 0;
+          state.streak = 0;
+
+          saveState();
+          updateVoiceModeBadges();
+          ensureAudio();
+          requestWakeLock();
+
+          el('setup-modal').hidden = true;
+
+          if (state.sttMode !== 'local') {
+            closeVoskHardware();
+          }
+
+          generateNewClockQuestion(true);
+        });
+
+        el('open-quest-btn').addEventListener('click', openSetupModal);
+        el('start-new-quest-btn').addEventListener('click', openSetupModal);
+
+        el('theme-select').addEventListener('change', function () {
+          applyTheme(this.value);
+        });
+
+        el('xray-toggle-btn').addEventListener('click', toggleXrayHints);
+        el('hud-xray-btn').addEventListener('click', toggleXrayHints);
+
+        el('ask-again-btn').addEventListener('click', function () {
+          if (state.ttsMode === 'off' || state.isPaused || state.isStopped) return;
+          state.isTransitioning = false;
+          speakPromptOrPraise('What time is it?', { listenAfter: state.sttMode !== 'off' });
+        });
+
+        el('voice-mic-btn').addEventListener('click', function () {
+          if (state.isStopped) {
+            openSetupModal();
+            return;
+          }
+          if (state.isPaused) {
+            resumeQuest();
+            return;
+          }
+          if (state.sttMode === 'off') return;
+          ensureAudio();
+          if (state.isListening) {
+            stopAllListening();
+          } else {
+            state.isTransitioning = false;
+            startListeningWithBeep(true);
+          }
+        });
+
+        el('pause-quest-btn').addEventListener('click', function () {
+          if (state.isPaused) resumeQuest();
+          else pauseQuest();
+        });
+
+        el('skip-quest-btn').addEventListener('click', skipCurrentClock);
+        el('stop-quest-btn').addEventListener('click', stopQuestEarly);
+
+        el('hour-slot-btn').addEventListener('click', function () {
+          state.activeField = 'hour';
+          renderDigitalDisplay();
+        });
+
+        el('min-slot-btn').addEventListener('click', function () {
+          state.activeField = 'minute';
+          renderDigitalDisplay();
+        });
+
+        el('keypad-grid').addEventListener('click', function (e) {
+          var btn = e.target.closest('.key-btn[data-digit]');
+          if (!btn) return;
+          ensureAudio();
+          handleDigitTap(btn.getAttribute('data-digit'));
+        });
+
+        el('key-clear-btn').addEventListener('click', resetDigitalInputs);
+        el('key-check-btn').addEventListener('click', submitKeypadAnswer);
+
+        document.addEventListener('keydown', function (e) {
+          if (!el('setup-modal').hidden || !el('summary-modal').hidden) return;
+          if (document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+          if (state.isPaused || state.isStopped) return;
+
+          if (/^\d$/.test(e.key)) {
+            e.preventDefault();
+            handleDigitTap(e.key);
+          } else if (e.key === ':' || e.key === 'Tab') {
+            e.preventDefault();
+            state.activeField = state.activeField === 'hour' ? 'minute' : 'hour';
+            renderDigitalDisplay();
+          } else if (e.key === 'Backspace') {
+            e.preventDefault();
+            resetDigitalInputs();
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            submitKeypadAnswer();
+          }
         });
       }
-      if (!confettiAnimId) animateConfetti();
-    }
 
-    function animateConfetti() {
-      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-      confettiParticles.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.35;
-        p.rotation += p.vRot;
-        p.life -= 1;
-
-        cCtx.save();
-        cCtx.translate(p.x, p.y);
-        cCtx.rotate((p.rotation * Math.PI) / 180);
-        cCtx.fillStyle = p.color;
-        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
-        cCtx.restore();
+      document.addEventListener('DOMContentLoaded', function () {
+        loadSavedState();
+        buildAnalogClockSVG();
+        syncThemeLocks();
+        applyTheme(state.theme);
+        updateVoiceModeBadges();
+        syncScaffoldsUI();
+        updateHUD();
+        generateNewClockQuestion(false);
+        bindEvents();
+        syncSetupModalFromState();
       });
-
-      confettiParticles = confettiParticles.filter(p => p.life > 0);
-      if (confettiParticles.length > 0) {
-        confettiAnimId = requestAnimationFrame(animateConfetti);
-      } else {
-        confettiAnimId = null;
-      }
-    }
-
-    // --- INITIALIZE APP ---
-    window.onload = () => {
-      buildClockFace();
-      applyTheme(state.theme);
-      syncVoiceModeUI();
-      syncXrayButtonUI();
-      syncQuestLengthInputs(state.questTotal);
-      updateHUD();
-      generateNewRound(false);
-    };
+    })();
   </script>
 </body>
 </html>
